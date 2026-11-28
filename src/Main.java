@@ -1,14 +1,22 @@
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 
 import model.Paciente;
+import model.Agenda;
+import model.HoraAtendimento;
 import model.ProfissionalSaude;
 import model.Medico;
 import model.Enfermeiro;
 
 import repository.PacienteRepository;
+import repository.AgendaRepository;
 import repository.ProfissionalSaudeRepository;
 
 public class Main {
@@ -21,6 +29,10 @@ public class Main {
             PacienteRepository pacienteRepository = new PacienteRepository();
             ProfissionalSaudeRepository profissionalRepository =
                     new ProfissionalSaudeRepository();
+            AgendaRepository agendaRepository = new AgendaRepository();
+
+            Map<String, Agenda> agendas =
+                    agendaRepository.carregar(profissionalRepository);
 
             int opcao;
 
@@ -28,6 +40,7 @@ public class Main {
                 System.out.println("\n===== CLINIC MANAGER =====");
                 System.out.println("1 - Gerenciar pacientes");
                 System.out.println("2 - Gerenciar profissionais");
+                System.out.println("3 - Gerenciar agendas");
                 System.out.println("0 - Sair");
                 System.out.print("Escolha uma opção: ");
 
@@ -41,6 +54,15 @@ public class Main {
 
                     case 2:
                         menuProfissionais(scanner, profissionalRepository);
+                        break;
+
+                    case 3:
+                        menuAgendas(
+                            scanner,
+                            profissionalRepository,
+                            agendaRepository,
+                            agendas
+                        );
                         break;
 
                     case 0:
@@ -584,4 +606,354 @@ public class Main {
             System.out.println("Remoção cancelada.");
         }
     }
+
+
+    // ==========================================
+    // GERENCIAMENTO DE AGENDAS
+    // ==========================================
+
+    private static void menuAgendas(
+            Scanner scanner,
+            ProfissionalSaudeRepository repository,
+            AgendaRepository agendaRepository,
+            Map<String, Agenda> agendas) {
+
+        int opcao;
+
+        do {
+            System.out.println("\n===== GERENCIAR AGENDAS =====");
+            System.out.println("1 - Cadastrar horário");
+            System.out.println("2 - Listar horários cadastrados");
+            System.out.println("3 - Consultar disponibilidade");
+            System.out.println("4 - Ocupar horário");
+            System.out.println("5 - Liberar horário");
+            System.out.println("0 - Voltar");
+            System.out.print("Escolha uma opção: ");
+
+            opcao = lerInteiro(scanner);
+
+            switch (opcao) {
+                case 1:
+                    cadastrarHorarioAgenda(
+                        scanner, repository, agendaRepository, agendas
+                    );
+                    break;
+
+                case 2:
+                    listarHorariosAgenda(scanner, repository, agendas);
+                    break;
+
+                case 3:
+                    consultarDisponibilidadeAgenda(scanner, repository, agendas);
+                    break;
+
+                case 4:
+                    ocuparHorarioAgenda(
+                        scanner, repository, agendaRepository, agendas
+                    );
+                    break;
+
+                case 5:
+                    liberarHorarioAgenda(
+                        scanner, repository, agendaRepository, agendas
+                    );
+                    break;
+
+                case 0:
+                    break;
+
+                default:
+                    System.out.println("Opção inválida!");
+            }
+
+        } while (opcao != 0);
+    }
+
+    // Localiza o profissional e obtém (ou cria) sua agenda.
+    private static Agenda selecionarAgenda(
+            Scanner scanner,
+            ProfissionalSaudeRepository repository,
+            Map<String, Agenda> agendas) {
+
+        System.out.println("\n--- SELECIONAR PROFISSIONAL ---");
+
+        List<ProfissionalSaude> profissionais = repository.listarTodos();
+
+        if (profissionais.isEmpty()) {
+            System.out.println("Nenhum profissional cadastrado.");
+            return null;
+        }
+
+        for (ProfissionalSaude p : profissionais) {
+            System.out.println(
+                p.getNome() + " | Registro: " +
+                p.getRegistroDoProfissional() +
+                " | Status: " + (p.getStatus() ? "Ativo" : "Inativo")
+            );
+        }
+
+        System.out.print("\nInforme o registro profissional: ");
+        String registro = scanner.nextLine();
+
+        ProfissionalSaude profissional =
+                repository.buscarPorRegistro(registro);
+
+        if (profissional == null) {
+            System.out.println("Profissional não encontrado.");
+            return null;
+        }
+
+        // Cada registro profissional possui sua própria agenda.
+        String registroProfissional = profissional.getRegistroDoProfissional();
+        return agendas.computeIfAbsent(
+            registroProfissional,
+            chave -> new Agenda(profissional)
+        );
+    }
+
+    // Lê uma data no formato ISO: AAAA-MM-DD.
+    private static LocalDate lerData(Scanner scanner) {
+        System.out.print("Data (AAAA-MM-DD): ");
+        return LocalDate.parse(scanner.nextLine());
+    }
+
+    // Lê um horário no formato HH:mm.
+    private static LocalTime lerHorario(Scanner scanner, String mensagem) {
+        System.out.print(mensagem + " (HH:mm): ");
+        return LocalTime.parse(scanner.nextLine());
+    }
+
+    private static void imprimirTabelaHorarios(
+            Agenda agenda,
+            List<HoraAtendimento> horarios) {
+
+        DateTimeFormatter formatoData = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        DateTimeFormatter formatoHora = DateTimeFormatter.ofPattern("HH:mm");
+
+        System.out.println(
+            "\n===== HORÁRIOS DE " +
+            agenda.getResponsavel().getNome() + " ====="
+        );
+
+        for (int i = 0; i < horarios.size(); i++) {
+            HoraAtendimento horario = horarios.get(i);
+            System.out.printf(
+                "%d - %s | %s às %s | %s%n",
+                i + 1,
+                horario.getData().format(formatoData),
+                horario.getHoraInicio().format(formatoHora),
+                horario.getHoraFim().format(formatoHora),
+                horario.isDisponivel() ? "Disponível" : "Ocupado"
+            );
+        }
+    }
+
+    private static HoraAtendimento selecionarHorario(
+            Scanner scanner,
+            Agenda agenda) {
+
+        List<HoraAtendimento> horarios = agenda.getHora();
+
+        if (horarios.isEmpty()) {
+            System.out.println("Nenhum horário cadastrado para este profissional.");
+            return null;
+        }
+
+        imprimirTabelaHorarios(agenda, horarios);
+        System.out.print("Escolha um horário (0 para cancelar): ");
+        int opcao = lerInteiro(scanner);
+
+        if (opcao == 0) {
+            return null;
+        }
+
+        if (opcao < 1 || opcao > horarios.size()) {
+            System.out.println("Opção de horário inválida.");
+            return null;
+        }
+
+        return horarios.get(opcao - 1);
+    }
+
+    // CADASTRAR HORÁRIO NA AGENDA
+    private static void cadastrarHorarioAgenda(
+            Scanner scanner,
+            ProfissionalSaudeRepository repository,
+            AgendaRepository agendaRepository,
+            Map<String, Agenda> agendas) {
+
+        Agenda agenda = selecionarAgenda(scanner, repository, agendas);
+
+        if (agenda == null) {
+            return;
+        }
+
+        try {
+            LocalDate data = lerData(scanner);
+            LocalTime inicio = lerHorario(scanner, "Horário de início");
+            LocalTime fim = lerHorario(scanner, "Horário de fim");
+
+            HoraAtendimento novoHorario =
+                    new HoraAtendimento(data, inicio, fim);
+
+            if (agenda.adicionarHorario(novoHorario)) {
+                if (salvarAgendas(agendaRepository, agendas)) {
+                    System.out.println("Horário cadastrado com sucesso!");
+                } else {
+                    System.out.println(
+                        "O horário foi cadastrado apenas nesta sessão; não foi salvo no arquivo."
+                    );
+                }
+            } else {
+                System.out.println(
+                    "Não foi possível cadastrar: existe conflito com outro horário."
+                );
+            }
+
+        } catch (DateTimeParseException e) {
+            System.out.println(
+                "Data ou horário inválido. Use AAAA-MM-DD e HH:mm."
+            );
+        } catch (IllegalArgumentException e) {
+            System.out.println("Não foi possível cadastrar: " + e.getMessage());
+        }
+    }
+
+    // LISTAR HORÁRIOS CADASTRADOS
+    private static void listarHorariosAgenda(
+            Scanner scanner,
+            ProfissionalSaudeRepository repository,
+            Map<String, Agenda> agendas) {
+
+        Agenda agenda = selecionarAgenda(scanner, repository, agendas);
+
+        if (agenda == null) {
+            return;
+        }
+
+        List<HoraAtendimento> horarios = agenda.getHora();
+
+        if (horarios.isEmpty()) {
+            System.out.println("Nenhum horário cadastrado para este profissional.");
+            return;
+        }
+
+        imprimirTabelaHorarios(agenda, horarios);
+    }
+
+    // CONSULTAR DISPONIBILIDADE
+    private static void consultarDisponibilidadeAgenda(
+            Scanner scanner,
+            ProfissionalSaudeRepository repository,
+            Map<String, Agenda> agendas) {
+
+        Agenda agenda = selecionarAgenda(scanner, repository, agendas);
+
+        if (agenda == null) {
+            return;
+        }
+
+        HoraAtendimento horario = selecionarHorario(scanner, agenda);
+
+        if (horario == null) {
+            return;
+        }
+
+        if (agenda.verificarDisponibilidade(
+                horario.getData(),
+                horario.getHoraInicio(),
+                horario.getHoraFim())) {
+            System.out.println("O horário está disponível!");
+        } else {
+            System.out.println("O horário não está disponível.");
+        }
+    }
+
+    // OCUPAR HORÁRIO
+    private static void ocuparHorarioAgenda(
+            Scanner scanner,
+            ProfissionalSaudeRepository repository,
+            AgendaRepository agendaRepository,
+            Map<String, Agenda> agendas) {
+
+        Agenda agenda = selecionarAgenda(scanner, repository, agendas);
+
+        if (agenda == null) {
+            return;
+        }
+
+        HoraAtendimento horario = selecionarHorario(scanner, agenda);
+
+        if (horario == null) {
+            return;
+        }
+
+        if (agenda.ocuparHorario(
+                horario.getData(),
+                horario.getHoraInicio(),
+                horario.getHoraFim())) {
+            if (salvarAgendas(agendaRepository, agendas)) {
+                System.out.println("Horário ocupado com sucesso!");
+            } else {
+                System.out.println(
+                    "O horário foi ocupado apenas nesta sessão; a alteração não foi salva no arquivo."
+                );
+            }
+        } else {
+            System.out.println(
+                "Não foi possível ocupar. Verifique a disponibilidade e o status do profissional."
+            );
+        }
+    }
+
+    // LIBERAR HORÁRIO
+    private static void liberarHorarioAgenda(
+            Scanner scanner,
+            ProfissionalSaudeRepository repository,
+            AgendaRepository agendaRepository,
+            Map<String, Agenda> agendas) {
+
+        Agenda agenda = selecionarAgenda(scanner, repository, agendas);
+
+        if (agenda == null) {
+            return;
+        }
+
+        HoraAtendimento horario = selecionarHorario(scanner, agenda);
+
+        if (horario == null) {
+            return;
+        }
+
+        if (agenda.liberarHorario(
+                horario.getData(),
+                horario.getHoraInicio(),
+                horario.getHoraFim())) {
+            if (salvarAgendas(agendaRepository, agendas)) {
+                System.out.println("Horário liberado com sucesso!");
+            } else {
+                System.out.println(
+                    "O horário foi liberado apenas nesta sessão; a alteração não foi salva no arquivo."
+                );
+            }
+        } else {
+            System.out.println(
+                "Não foi possível liberar. Verifique se o horário existe e está ocupado."
+            );
+        }
+    }
+
+    private static boolean salvarAgendas(
+            AgendaRepository agendaRepository,
+            Map<String, Agenda> agendas) {
+
+        try {
+            agendaRepository.salvar(agendas);
+            return true;
+        } catch (IOException e) {
+            System.out.println("Erro ao salvar as agendas: " + e.getMessage());
+            return false;
+        }
+    }
+
 }

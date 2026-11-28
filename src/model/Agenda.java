@@ -12,10 +12,18 @@ public class Agenda {
     private List<HoraAtendimento> hora;
 
     public Agenda(ProfissionalSaude responsavel) {
+
+        if (responsavel == null) {
+            throw new IllegalArgumentException(
+                "A agenda precisa ter um profissional responsável."
+            );
+        }
+
         this.responsavel = responsavel;
         this.hora = new ArrayList<>();
     }
-    
+
+
     public List<HoraAtendimento> getHora() {
         return new ArrayList<>(hora);
     }
@@ -24,77 +32,108 @@ public class Agenda {
         return responsavel;
     }
 
-
-
     public boolean adicionarHorario(HoraAtendimento novoHorario) {
 
-    for (HoraAtendimento h : hora) {
+        if (novoHorario == null) {
+            throw new IllegalArgumentException(
+                "O horário informado não pode ser nulo."
+            );
+        }
 
-        if (h.getData().equals(novoHorario.getData())) {
+        for (HoraAtendimento h : hora) {
 
-            if (novoHorario.getHoraInicio().isBefore(h.getHoraFim()) &&
-                novoHorario.getHoraFim().isAfter(h.getHoraInicio())) {
-
+            if (h.verificarConflito(novoHorario)) {
                 return false;
             }
         }
+
+        hora.add(novoHorario);
+        return true;
     }
 
-    hora.add(novoHorario);
-    return true;
-}
+    public boolean verificarDisponibilidade(
+        LocalDate data, LocalTime inicio, LocalTime fim) {
 
-public boolean verificarDisponibilidade(LocalDate data, LocalTime inicio, LocalTime fim) {
+        if (!responsavel.getStatus()) {
+            return false;
+        }
 
-    if (!responsavel.getStatus()) {
+        if (data == null || inicio == null || fim == null ||
+            !inicio.isBefore(fim)) {
+            return false;
+        }
+
+        for (HoraAtendimento h : hora) {
+
+            if (h.getData().equals(data) &&
+                h.isDisponivel() &&
+                h.getHoraInicio().equals(inicio) &&
+                h.getHoraFim().equals(fim)) {
+
+                return true;
+            }
+        }
+
         return false;
     }
 
-    for (HoraAtendimento h : hora) {
+    public List<HoraAtendimento> listarHorariosDisponiveis() {
 
-        if (h.getData().equals(data) &&
-            h.isDisponivel() &&
-            !inicio.isBefore(h.getHoraInicio()) &&
-            !fim.isAfter(h.getHoraFim())) {
+        List<HoraAtendimento> disponiveis = new ArrayList<>();
 
-            return true;
+        if (!responsavel.getStatus()) {
+            return disponiveis;
         }
-    }
 
-    return false;
-}
+        for (HoraAtendimento h : hora) {
 
-public List<HoraAtendimento> listarHorariosDisponiveis() {
+            if (h.isDisponivel()) {
+                disponiveis.add(h);
+            }
+        }
 
-    List<HoraAtendimento> disponiveis = new ArrayList<>();
-
-    if (!responsavel.getStatus()) {
         return disponiveis;
     }
 
-    for (HoraAtendimento h : hora) {
-        if (h.isDisponivel()) {
-            disponiveis.add(h);
+
+    public boolean ocuparHorario(
+        LocalDate data, LocalTime inicio, LocalTime fim) {
+
+        if (!verificarDisponibilidade(data, inicio, fim)) {
+            return false;
         }
+
+        for (HoraAtendimento h : hora) {
+
+            if (h.getData().equals(data) &&
+                h.getHoraInicio().equals(inicio) &&
+                h.getHoraFim().equals(fim)) {
+
+                return h.ocuparHorario();
+            }
+        }
+
+        return false;
     }
 
-    return disponiveis;
-}
-public boolean ocuparHorario(LocalDate data, LocalTime inicio, LocalTime fim) {
 
-    for (HoraAtendimento h : hora) {
+    public boolean liberarHorario(
+        LocalDate data, LocalTime inicio, LocalTime fim) {
 
-        if (h.getData().equals(data) &&
-            h.isDisponivel() &&
-            h.getHoraInicio().equals(inicio) &&
-            h.getHoraFim().equals(fim)) {
-
-            h.ocuparHorario();
-            return true;
+        if (data == null || inicio == null || fim == null) {
+            return false;
         }
+
+        for (HoraAtendimento h : hora) {
+
+            if (h.getData().equals(data) &&
+                h.getHoraInicio().equals(inicio) &&
+                h.getHoraFim().equals(fim)) {
+
+                return h.liberarHorario();
+            }
+        }
+
+        return false;
     }
-
-    return false;
-}
-
 }
