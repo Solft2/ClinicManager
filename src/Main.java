@@ -10,11 +10,15 @@ import java.util.Scanner;
 
 import model.Paciente;
 import model.Agenda;
+import model.Consulta;
 import model.HoraAtendimento;
 import model.ProfissionalSaude;
 import model.Medico;
 import model.Enfermeiro;
+import model.TipoAtendimento;
+import enums.StatusConsultas;
 
+import repository.ConsultaRepository;
 import repository.PacienteRepository;
 import repository.AgendaRepository;
 import repository.ProfissionalSaudeRepository;
@@ -34,13 +38,22 @@ public class Main {
             Map<String, Agenda> agendas =
                     agendaRepository.carregar(profissionalRepository);
 
+            ConsultaRepository consultaRepository = new ConsultaRepository(
+                  pacienteRepository,
+                  profissionalRepository,
+                  agendaRepository,
+                  agendas
+                );
+
             int opcao;
+        
 
             do {
                 System.out.println("\n===== CLINIC MANAGER =====");
                 System.out.println("1 - Gerenciar pacientes");
                 System.out.println("2 - Gerenciar profissionais");
                 System.out.println("3 - Gerenciar agendas");
+                System.out.println("4 - Gerenciar consultas");
                 System.out.println("0 - Sair");
                 System.out.print("Escolha uma opção: ");
 
@@ -64,7 +77,16 @@ public class Main {
                             agendas
                         );
                         break;
-
+                    case 4:
+                        menuConsultas(
+                            scanner,
+                            pacienteRepository,
+                            profissionalRepository,
+                            agendaRepository,
+                            consultaRepository,
+                            agendas
+                        );
+                        break;
                     case 0:
                         System.out.println("Encerrando o sistema...");
                         break;
@@ -954,6 +976,283 @@ public class Main {
             System.out.println("Erro ao salvar as agendas: " + e.getMessage());
             return false;
         }
+    }
+    private static void menuConsultas(
+        Scanner scanner,
+        PacienteRepository pacienteRepository,
+        ProfissionalSaudeRepository profissionalRepository,
+        AgendaRepository agendaRepository,
+        ConsultaRepository consultaRepository,
+        Map<String, Agenda> agendas) {
+
+    int opcao;
+
+    do {
+        System.out.println("\n===== GERENCIAR CONSULTAS =====");
+        System.out.println("1 - Agendar consulta");
+        System.out.println("2 - Listar consultas");
+        System.out.println("3 - Buscar consulta");
+        System.out.println("4 - Cancelar consulta");
+        System.out.println("5 - Atualizar status");
+        System.out.println("0 - Voltar");
+
+        System.out.print("Escolha uma opção: ");
+
+        opcao = lerInteiro(scanner);
+
+        switch (opcao) {
+            case 1:
+                agendarConsulta(
+                    scanner,
+                    pacienteRepository,
+                    profissionalRepository,
+                    consultaRepository,
+                    agendas
+                );
+                break;
+            case 2:
+                listarConsultas(consultaRepository);
+                break;
+            case 3:
+                buscarConsulta(scanner, consultaRepository);
+                break;
+            case 4:
+                cancelarConsulta(scanner, consultaRepository);
+                break;
+            case 5:
+                atualizarStatusConsulta(scanner, consultaRepository);
+                break;
+            case 0:
+                System.out.println("Voltando...");
+                break;
+            default:
+                System.out.println("Opção inválida.");
+        }
+
+    } while (opcao != 0);
+}
+
+    private static void agendarConsulta(
+            Scanner scanner,
+            PacienteRepository pacienteRepository,
+            ProfissionalSaudeRepository profissionalRepository,
+            ConsultaRepository consultaRepository,
+            Map<String, Agenda> agendas) {
+
+        List<Paciente> pacientes = pacienteRepository.listarTodos();
+        if (pacientes.isEmpty()) {
+            System.out.println("Nenhum paciente cadastrado.");
+            return;
+        }
+
+        System.out.println("\n--- PACIENTES ---");
+        for (Paciente paciente : pacientes) {
+            System.out.println(
+                "Prontuário: " + paciente.getProntuario() +
+                " | Nome: " + paciente.getNome()
+            );
+        }
+
+        System.out.print("Informe o prontuário do paciente: ");
+        Paciente paciente =
+                pacienteRepository.buscarPorProntuario(scanner.nextLine());
+
+        if (paciente == null) {
+            System.out.println("Paciente não encontrado.");
+            return;
+        }
+
+        Agenda agenda =
+                selecionarAgenda(scanner, profissionalRepository, agendas);
+        if (agenda == null) {
+            return;
+        }
+
+        List<HoraAtendimento> disponiveis =
+                agenda.listarHorariosDisponiveis();
+        if (disponiveis.isEmpty()) {
+            System.out.println("Nenhum horário disponível.");
+            return;
+        }
+
+        imprimirTabelaHorarios(agenda, disponiveis);
+        System.out.print("Escolha um horário disponível (0 para cancelar): ");
+        int opcaoHorario = lerInteiro(scanner);
+
+        if (opcaoHorario == 0) {
+            return;
+        }
+        if (opcaoHorario < 1 || opcaoHorario > disponiveis.size()) {
+            System.out.println("Opção de horário inválida.");
+            return;
+        }
+
+        HoraAtendimento horario = disponiveis.get(opcaoHorario - 1);
+
+        System.out.println("Tipo de atendimento:");
+        System.out.println("1 - PARTICULAR");
+        System.out.println("2 - CONVENIO");
+        System.out.print("Escolha uma opção: ");
+        int tipoOpcao = lerInteiro(scanner);
+
+        TipoAtendimento tipo;
+        if (tipoOpcao == 1) {
+            tipo = TipoAtendimento.PARTICULAR;
+        } else if (tipoOpcao == 2) {
+            tipo = TipoAtendimento.CONVENIO;
+        } else {
+            System.out.println("Tipo de atendimento inválido.");
+            return;
+        }
+
+        try {
+            Consulta consulta = new Consulta(
+                paciente,
+                agenda.getResponsavel(),
+                horario,
+                tipo
+            );
+
+            if (consultaRepository.cadastrar(consulta)) {
+                System.out.println("Consulta agendada com sucesso!");
+                System.out.println("ID: " + consulta.getId());
+            } else {
+                System.out.println(
+                    "Não foi possível agendar. Verifique os dados e a disponibilidade."
+                );
+            }
+        } catch (IOException e) {
+            System.out.println("Erro ao salvar a consulta: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Dados da consulta inválidos: " + e.getMessage());
+        }
+    }
+
+    private static void listarConsultas(
+            ConsultaRepository consultaRepository) {
+
+        List<Consulta> consultas = consultaRepository.listarTodas();
+        if (consultas.isEmpty()) {
+            System.out.println("Nenhuma consulta cadastrada.");
+            return;
+        }
+
+        System.out.println("\n===== LISTA DE CONSULTAS =====");
+        for (Consulta consulta : consultas) {
+            imprimirConsulta(consulta);
+        }
+    }
+
+    private static void buscarConsulta(
+            Scanner scanner,
+            ConsultaRepository consultaRepository) {
+
+        System.out.print("Informe o ID da consulta: ");
+        String id = scanner.nextLine();
+        Consulta consulta = consultaRepository.buscarPorId(id);
+
+        if (consulta == null) {
+            System.out.println("Consulta não encontrada.");
+            return;
+        }
+
+        imprimirConsulta(consulta);
+    }
+
+    private static void cancelarConsulta(
+            Scanner scanner,
+            ConsultaRepository consultaRepository) {
+
+        System.out.print("Informe o ID da consulta: ");
+        String id = scanner.nextLine();
+
+        try {
+            if (consultaRepository.cancelar(id)) {
+                System.out.println("Consulta cancelada com sucesso!");
+            } else {
+                System.out.println(
+                    "Não foi possível cancelar. Verifique se a consulta existe e está agendada."
+                );
+            }
+        } catch (IOException e) {
+            System.out.println("Erro ao cancelar a consulta: " + e.getMessage());
+        }
+    }
+
+    private static void atualizarStatusConsulta(
+            Scanner scanner,
+            ConsultaRepository consultaRepository) {
+
+        System.out.print("Informe o ID da consulta: ");
+        String id = scanner.nextLine();
+        Consulta consulta = consultaRepository.buscarPorId(id);
+
+        if (consulta == null) {
+            System.out.println("Consulta não encontrada.");
+            return;
+        }
+
+        if (consulta.getStatus() != StatusConsultas.AGENDADA) {
+            System.out.println(
+                "Apenas consultas agendadas podem ter o status atualizado."
+            );
+            return;
+        }
+
+        System.out.println("1 - REALIZADA");
+        System.out.println("2 - CANCELADA");
+        System.out.print("Escolha o novo status: ");
+        int opcaoStatus = lerInteiro(scanner);
+
+        StatusConsultas novoStatus;
+        if (opcaoStatus == 1) {
+            novoStatus = StatusConsultas.REALIZADA;
+        } else if (opcaoStatus == 2) {
+            novoStatus = StatusConsultas.CANCELADA;
+        } else {
+            System.out.println("Status inválido.");
+            return;
+        }
+
+        Consulta novosDados = new Consulta(
+            consulta.getId(),
+            consulta.getPaciente(),
+            consulta.getProfissional(),
+            consulta.getHorario(),
+            consulta.getTipo(),
+            novoStatus
+        );
+
+        try {
+            if (consultaRepository.atualizar(id, novosDados)) {
+                System.out.println("Status atualizado com sucesso!");
+            } else {
+                System.out.println("Não foi possível atualizar o status.");
+            }
+        } catch (IOException e) {
+            System.out.println("Erro ao atualizar a consulta: " + e.getMessage());
+        }
+    }
+
+    private static void imprimirConsulta(Consulta consulta) {
+        DateTimeFormatter formatoData =
+                DateTimeFormatter.ofPattern("dd/MM/yyyy");
+        DateTimeFormatter formatoHora =
+                DateTimeFormatter.ofPattern("HH:mm");
+
+        System.out.println(
+            "ID: " + consulta.getId() +
+            " | Paciente: " + consulta.getPaciente().getNome() +
+            " (" + consulta.getPaciente().getProntuario() + ")" +
+            " | Profissional: " + consulta.getProfissional().getNome() +
+            " | Data: " + consulta.getHorario().getData().format(formatoData) +
+            " | Hora: " +
+                consulta.getHorario().getHoraInicio().format(formatoHora) +
+                " às " +
+                consulta.getHorario().getHoraFim().format(formatoHora) +
+            " | Tipo: " + consulta.getTipo() +
+            " | Status: " + consulta.getStatus()
+        );
     }
 
 }
