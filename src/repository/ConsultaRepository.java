@@ -234,6 +234,31 @@ public class ConsultaRepository {
         return true;
     }
 
+    // ve se o paciente tem alguma consulta (qualquer status)
+    public boolean pacienteTemConsultas(String prontuario) {
+
+        for (Consulta consulta : consultas) {
+            if (consulta.getPaciente().getProntuario().equals(prontuario)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // mesma coisa so que pro profissional
+    public boolean profissionalTemConsultas(String registro) {
+
+        for (Consulta consulta : consultas) {
+            if (consulta.getProfissional().getRegistroDoProfissional()
+                    .equalsIgnoreCase(registro)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void carregarArquivo() throws IOException {
         if (!Files.exists(arquivo)) {
             return;
