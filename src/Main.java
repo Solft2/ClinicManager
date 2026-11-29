@@ -17,6 +17,7 @@ import model.Medico;
 import model.Enfermeiro;
 import model.TipoAtendimento;
 import enums.StatusConsultas;
+import exceptions.RegraNegocioException;
 
 import repository.ConsultaRepository;
 import repository.PacienteRepository;
@@ -994,6 +995,7 @@ public class Main {
         System.out.println("3 - Buscar consulta");
         System.out.println("4 - Cancelar consulta");
         System.out.println("5 - Atualizar status");
+        System.out.println("6 - Remover consulta cancelada");
         System.out.println("0 - Voltar");
 
         System.out.print("Escolha uma opção: ");
@@ -1021,6 +1023,9 @@ public class Main {
                 break;
             case 5:
                 atualizarStatusConsulta(scanner, consultaRepository);
+                break;
+            case 6:
+                removerConsulta(scanner, consultaRepository);
                 break;
             case 0:
                 System.out.println("Voltando...");
@@ -1231,6 +1236,27 @@ public class Main {
             }
         } catch (IOException e) {
             System.out.println("Erro ao atualizar a consulta: " + e.getMessage());
+        }
+    }
+
+    // remover consulta (so as canceladas, a regra ta no repository)
+    private static void removerConsulta(
+            Scanner scanner,
+            ConsultaRepository consultaRepository) {
+
+        System.out.print("Informe o ID da consulta: ");
+        String id = scanner.nextLine();
+
+        try {
+            if (consultaRepository.remover(id)) {
+                System.out.println("Consulta removida com sucesso!");
+            } else {
+                System.out.println("Consulta não encontrada.");
+            }
+        } catch (RegraNegocioException e) {
+            System.out.println(e.getMessage());
+        } catch (IOException e) {
+            System.out.println("Erro ao remover a consulta: " + e.getMessage());
         }
     }
 
