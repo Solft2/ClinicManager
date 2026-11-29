@@ -16,7 +16,6 @@ public class PacienteRepository {
 
     private final Path arquivo = Path.of("dados", "pacientes.txt");
 
-    // Construtor
     public PacienteRepository() throws IOException {
         Files.createDirectories(arquivo.getParent());
 
@@ -27,7 +26,6 @@ public class PacienteRepository {
         carregarArquivo();
     }
 
-    // CREATE - Cadastrar paciente
     public boolean cadastrar(Paciente paciente) throws IOException {
 
         if (buscarPorProntuario(paciente.getProntuario()) != null) {
@@ -46,12 +44,10 @@ public class PacienteRepository {
         return true;
     }
 
-    // READ - Listar todos os pacientes
     public List<Paciente> listarTodos() {
         return new ArrayList<>(pacientes);
     }
 
-    // READ - Buscar paciente pelo prontuario
     public Paciente buscarPorProntuario(String prontuario) {
 
         for (Paciente paciente : pacientes) {
@@ -64,7 +60,6 @@ public class PacienteRepository {
         return null;
     }
 
-    // UPDATE - Atualizar paciente
     public boolean atualizar(String prontuario, Paciente novosDados)
             throws IOException {
 
@@ -109,7 +104,6 @@ public class PacienteRepository {
         return true;
     }
 
-    // DELETE - Remover paciente
     public boolean remover(String prontuario) throws IOException {
 
         Paciente paciente = buscarPorProntuario(prontuario);
@@ -132,7 +126,7 @@ public class PacienteRepository {
         return true;
     }
 
-    // Salvar todos os pacientes no arquivo
+
     private void salvarArquivo() throws IOException {
 
         try (var escritor = Files.newBufferedWriter(
@@ -154,7 +148,6 @@ public class PacienteRepository {
         }
     }
 
-    // Carregar pacientes do arquivo
     private void carregarArquivo() throws IOException {
 
         try (var leitor = Files.newBufferedReader(arquivo)) {

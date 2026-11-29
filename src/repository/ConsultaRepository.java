@@ -211,7 +211,6 @@ public class ConsultaRepository {
     }
 
     public boolean remover(String id) {
-        // Consultas são mantidas para histórico; use cancelar para AGENDADA.
         return false;
     }
 
