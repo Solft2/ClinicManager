@@ -1,0 +1,316 @@
+ClinicManager
+
+1. Descrição do projeto
+
+O ClinicManager é um sistema desenvolvido em Java para simular o gerenciamento de uma clínica médica.
+
+O sistema tem como objetivo organizar as atividades administrativas e clínicas, permitindo o gerenciamento de pacientes, profissionais da saúde, consultas, agendamentos, prontuários e planos de saúde.
+
+A aplicação utiliza conceitos de Programação Orientada a Objetos (POO), como herança, encapsulamento, abstração e polimorfismo.
+
+2. Integrantes
+
+Nome:
+
+Matrícula:
+
+Nome:
+
+Matrícula:
+
+Nome:
+
+Matrícula:
+
+3. Tecnologias utilizadas
+
+Linguagem: Java 26
+
+Persistência: Arquivos .txt
+
+IDE: Visual Studio Code
+
+Controle de versão: Git e GitHub
+
+4. Persistência
+
+Os dados do sistema são armazenados em arquivos .txt na própria aplicação.
+
+A persistência permite manter as informações cadastradas mesmo após o encerramento do programa, possibilitando sua recuperação em execuções posteriores.
+
+5. Funcionalidades do sistema
+
+Gerenciamento de pacientes
+
+Cadastrar pacientes.
+
+Consultar pacientes.
+
+Atualizar dados dos pacientes.
+
+Remover pacientes.
+
+Gerenciamento de profissionais
+
+Cadastrar profissionais.
+
+Consultar profissionais.
+
+Remover profissionais.
+
+Diferenciar médicos e enfermeiros por meio de herança.
+
+Agendamentos e consultas
+
+Gerenciar agendas dos profissionais.
+
+Verificar disponibilidade de horários.
+
+Realizar agendamentos.
+
+Cancelar consultas.
+
+Controlar os estados das consultas.
+
+Planos de saúde
+
+Gerenciar planos de saúde.
+
+Consultar informações dos planos.
+
+Cadastrar e atualizar informações de cobertura.
+
+Observação: as funcionalidades acima representam o escopo previsto para o sistema. A situação de implementação de cada uma deverá ser confirmada conforme o código-fonte.
+
+6. Perfis de acesso e permissões
+
+O sistema prevê diferentes perfis de usuários, cada um com responsabilidades específicas.
+
+Recepcionista
+
+Responsável pelo gerenciamento administrativo da clínica.
+
+Permissões previstas:
+
+Cadastrar, consultar, atualizar e remover pacientes.
+
+Cadastrar e consultar profissionais, conforme as permissões definidas.
+
+Consultar agendas e horários disponíveis.
+
+Realizar agendamentos e cancelamentos.
+
+Consultar informações dos planos de saúde.
+
+Cadastrar e atualizar planos e suas coberturas.
+
+Médico
+
+Responsável pelos atendimentos médicos e registros clínicos.
+
+Permissões previstas:
+
+Consultar sua própria agenda.
+
+Visualizar informações clínicas dos pacientes relacionados aos seus atendimentos.
+
+Realizar atendimentos.
+
+Registrar informações nos prontuários.
+
+Solicitar e registrar exames.
+
+Consultar resultados de exames relacionados aos pacientes atendidos.
+
+Emitir receitas para pacientes atendidos por ele.
+
+Configurar horários de atendimento e disponibilidade.
+
+Enfermeiro
+
+Responsável pelas atividades relacionadas à enfermagem.
+
+Permissões previstas:
+
+Consultar sua própria agenda.
+
+Realizar atendimentos e procedimentos de enfermagem.
+
+Registrar informações relacionadas aos procedimentos realizados.
+
+O enfermeiro não poderá emitir receitas médicas.
+
+Paciente
+
+Responsável por consultar suas próprias informações e utilizar os serviços disponíveis.
+
+Permissões previstas:
+
+Consultar seus dados cadastrais.
+
+Consultar suas próprias consultas.
+
+Solicitar cancelamentos.
+
+Consultar exames, resultados e receitas vinculados ao seu prontuário.
+
+Consultar informações autorizadas do próprio prontuário.
+
+Consultar dados do seu plano de saúde.
+
+Atualizar informações cadastrais permitidas.
+
+Responsável legal
+
+Poderá possuir uma conta própria no sistema e ser vinculado a um ou mais pacientes menores de idade.
+
+Permissões previstas:
+
+Consultar pacientes vinculados à sua conta.
+
+Agendar consultas em nome dos pacientes vinculados.
+
+Solicitar cancelamentos.
+
+Consultar exames, resultados e receitas conforme as permissões autorizadas.
+
+Consultar e atualizar dados cadastrais autorizados.
+
+O acesso deverá respeitar a existência de um vínculo válido e de autorização registrada.
+
+7. Estados das consultas
+
+As consultas possuem estados que representam as etapas do atendimento:
+
+Agendada: consulta registrada na agenda.
+
+Confirmada: consulta confirmada.
+
+Em andamento: atendimento iniciado.
+
+Concluída: atendimento finalizado com registro correspondente.
+
+Cancelada: consulta cancelada, com liberação do horário.
+
+As transições entre os estados deverão respeitar as regras de negócio do sistema.
+
+8. Regras de negócio
+
+Conflito de horários do médico: um médico não pode possuir duas consultas no mesmo horário.
+
+Conflito de horários do paciente: um paciente não pode possuir consultas com horários conflitantes.
+
+Liberação de horário: quando uma consulta for cancelada, seu horário deverá voltar a ficar disponível na agenda do profissional.
+
+Emissão de receitas: um médico só poderá emitir receitas para pacientes que tenham sido atendidos por ele.
+
+Vínculo do prontuário: cada prontuário deverá pertencer a um único paciente.
+
+Conclusão de consulta: uma consulta não poderá ser finalizada sem possuir um registro de atendimento válido.
+
+Profissional inativo: um profissional inativo não poderá receber novos agendamentos.
+
+Restrição do enfermeiro: um enfermeiro não poderá emitir receitas médicas.
+
+Remoção de profissionais: um profissional não poderá ser removido enquanto possuir consultas futuras agendadas.
+
+Acesso do responsável legal: um responsável legal só poderá acessar informações e realizar operações em nome de pacientes com os quais possua vínculo válido e autorização registrada.
+
+9. Diagrama UML
+
+O diagrama UML apresenta a estrutura das classes do sistema e seus relacionamentos, incluindo herança, atributos, métodos e associações.
+
+Visualizar diagrama UML
+
+10. Situações de impacto e risco
+
+10.1. Conflito entre agendamentos simultâneos
+
+Situação: dois recepcionistas tentam realizar um agendamento para o mesmo médico e horário.
+
+Problema: ambos verificam a disponibilidade antes que a primeira operação registre a reserva.
+
+Impacto: duas consultas podem ser registradas para o mesmo profissional e horário, causando conflitos na agenda.
+
+Mitigação: implementar controle de concorrência, garantindo que a verificação e a reserva do horário ocorram de forma atômica. A segunda tentativa deverá ser recusada e informar que o horário não está mais disponível.
+
+Classes envolvidas: Agenda, HoraAtendimento e Consulta.
+
+10.2. Acesso indevido a informações do paciente
+
+Situação: um usuário tenta acessar dados pessoais ou informações do prontuário sem autorização.
+
+Problema: o sistema não verifica corretamente a autenticação e as permissões do usuário.
+
+Impacto: informações pessoais e clínicas podem ser acessadas indevidamente, comprometendo a privacidade dos pacientes.
+
+Mitigação: implementar autenticação e autorização por perfil, verificando a identidade, as permissões e, quando aplicável, o vínculo com o paciente. Acesso sem autorização deverá ser negado.
+
+Classes envolvidas: Usuario, Paciente, Prontuario e ResponsavelLegal.
+
+10.3. Desativação de profissional com consultas pendentes
+
+Situação: um profissional é desativado enquanto ainda possui consultas futuras agendadas.
+
+Problema: o sistema altera seu status sem verificar os agendamentos existentes.
+
+Impacto: consultas podem permanecer na agenda de um profissional que não está mais disponível para atendimento.
+
+Mitigação: verificar a existência de consultas futuras e impedir a desativação definitiva até que elas sejam canceladas ou reagendadas para outro profissional disponível, preservando o histórico.
+
+Classes envolvidas: ProfissionalSaude, Medico, Agenda e Consulta.
+
+10.4. Utilização de plano de saúde vencido
+
+Situação: um recepcionista realiza um agendamento utilizando um plano de saúde vencido ou sem cobertura para o atendimento.
+
+Problema: o sistema confirma o agendamento sem verificar a validade do plano e a cobertura da especialidade ou modalidade.
+
+Impacto: a clínica pode registrar uma consulta como coberta por um plano que não oferece cobertura, causando problemas administrativos e financeiros.
+
+Mitigação: verificar a validade do plano, o status da operadora e a cobertura para a especialidade ou modalidade desejada. Caso a validação falhe, o atendimento não deverá ser confirmado como convênio.
+
+Classes envolvidas: PlanoSaude, Paciente, Consulta, CoberturaPlano e Operadora.
+
+10.5. Alteração da disponibilidade de um profissional com consultas agendadas
+
+Situação: um médico altera ou remove horários de atendimento que já possuem consultas agendadas.
+
+Problema: a disponibilidade é modificada sem verificar os agendamentos associados.
+
+Impacto: consultas podem permanecer registradas em horários nos quais o profissional não estará disponível.
+
+Mitigação: verificar a existência de consultas futuras nos horários afetados e impedir a alteração até que os conflitos sejam resolvidos por cancelamento ou reagendamento. Após isso, atualizar a disponibilidade.
+
+Classes envolvidas: Agenda, Medico, HoraAtendimento e Consulta.
+
+11. Instruções para execução
+
+Pré-requisitos:
+
+Java instalado.
+
+
+
+Como executar:
+
+Clonar o repositório:
+
+git clone 
+
+Acessar a pasta do projeto:
+
+cd ClinicManager
+
+
+
+12. Repositório
+
+GitHub: https://github.com/Solft2/ClinicManager
+
+13. Observações e limitações
+
+A cobertura dos planos de saúde é mantida localmente pelo sistema.
+
+Não existe integração automática com as operadoras de planos de saúde nesta versão.
+
