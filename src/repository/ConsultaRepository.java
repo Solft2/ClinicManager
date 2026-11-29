@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 import enums.StatusConsultas;
+import exceptions.RegraNegocioException;
 import model.Agenda;
 import model.Consulta;
 import model.HoraAtendimento;
@@ -210,8 +211,27 @@ public class ConsultaRepository {
         return true;
     }
 
-    public boolean remover(String id) {
-        return false;
+    // so deixo remover consulta cancelada, fiz assim pq se ela tiver agendada
+    // o horario ia continuar ocupado na agenda, e se ja foi realizada ela faz
+    // parte do historico do paciente entao nao pode sumir
+    public boolean remover(String id) throws IOException {
+
+        Consulta consulta = buscarPorId(id);
+
+        if (consulta == null) {
+            return false;
+        }
+
+        if (consulta.getStatus() != StatusConsultas.CANCELADA) {
+            throw new RegraNegocioException(
+                "Só é possível remover consultas canceladas. Status atual: "
+                + consulta.getStatus()
+            );
+        }
+
+        consultas.remove(consulta);
+        salvarArquivo();
+        return true;
     }
 
     private void carregarArquivo() throws IOException {
