@@ -63,11 +63,11 @@ public class Main {
                 switch (opcao) {
 
                     case 1:
-                        menuPacientes(scanner, pacienteRepository);
+                        menuPacientes(scanner, pacienteRepository, consultaRepository);
                         break;
 
                     case 2:
-                        menuProfissionais(scanner, profissionalRepository);
+                        menuProfissionais(scanner, profissionalRepository, consultaRepository);
                         break;
 
                     case 3:
@@ -119,7 +119,8 @@ public class Main {
 
     private static void menuPacientes(
             Scanner scanner,
-            PacienteRepository repository) {
+            PacienteRepository repository,
+            ConsultaRepository consultaRepository) {
 
         int opcao;
 
@@ -154,7 +155,7 @@ public class Main {
                     break;
 
                 case 5:
-                    removerPaciente(scanner, repository);
+                    removerPaciente(scanner, repository, consultaRepository);
                     break;
 
                 case 0:
@@ -319,12 +320,19 @@ public class Main {
     // REMOVER PACIENTE
     private static void removerPaciente(
             Scanner scanner,
-            PacienteRepository repository) {
+            PacienteRepository repository,
+            ConsultaRepository consultaRepository) {
 
         System.out.println("\n--- REMOVER PACIENTE ---");
 
         System.out.print("Informe o prontuário: ");
         String prontuario = scanner.nextLine();
+
+        // nao deixa remover se tiver consulta, senao o sistema quebra ao abrir
+        if (consultaRepository.pacienteTemConsultas(prontuario)) {
+            System.out.println("Não é possível remover: o paciente possui consultas.");
+            return;
+        }
 
         System.out.print("Confirma a remoção? (s/n): ");
         String confirmacao = scanner.nextLine();
@@ -352,7 +360,8 @@ public class Main {
 
     private static void menuProfissionais(
             Scanner scanner,
-            ProfissionalSaudeRepository repository) {
+            ProfissionalSaudeRepository repository,
+            ConsultaRepository consultaRepository) {
 
         int opcao;
 
@@ -387,7 +396,7 @@ public class Main {
                     break;
 
                 case 5:
-                    removerProfissional(scanner, repository);
+                    removerProfissional(scanner, repository, consultaRepository);
                     break;
 
                 case 0:
@@ -607,12 +616,21 @@ public class Main {
     // REMOVER PROFISSIONAL
     private static void removerProfissional(
             Scanner scanner,
-            ProfissionalSaudeRepository repository) {
+            ProfissionalSaudeRepository repository,
+            ConsultaRepository consultaRepository) {
 
         System.out.println("\n--- REMOVER PROFISSIONAL ---");
 
         System.out.print("Registro do profissional: ");
         String registro = scanner.nextLine();
+
+        // mesma ideia do paciente. se o profissional saiu da clinica
+        // da pra so desativar ele no atualizar
+        if (consultaRepository.profissionalTemConsultas(registro)) {
+            System.out.println("Não é possível remover: o profissional possui consultas.");
+            System.out.println("Se ele saiu da clínica, desative-o em Atualizar profissional.");
+            return;
+        }
 
         System.out.print("Confirma a remoção? (s/n): ");
         String confirmacao = scanner.nextLine();
