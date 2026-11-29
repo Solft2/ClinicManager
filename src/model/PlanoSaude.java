@@ -62,9 +62,13 @@ public class PlanoSaude {
         return Collections.unmodifiableList(coberturas);}
 
     public boolean verificarValidade() {
-        return ativo &&
-               operadora.isAtiva() &&
-               !LocalDate.now().isAfter(dataValidade);}
+    return verificarValidade(LocalDate.now());}
+
+public boolean verificarValidade(LocalDate data) {
+    return data != null &&
+           ativo &&
+           operadora.isAtiva() &&
+           !data.isAfter(dataValidade);}
 
     public void ativar() {
         if (!operadora.isAtiva() ||
