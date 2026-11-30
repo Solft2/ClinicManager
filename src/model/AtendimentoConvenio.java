@@ -17,10 +17,11 @@ public class AtendimentoConvenio extends ModalidadeAtendimento {
             throw new PlanoInvalidoException(
                 "O paciente não possui plano de saúde. Agende a consulta como particular, por favor");}
 
-        if (!paciente.getPlanoSaude().verificarValidade(data)) {
+         PlanoSaude plano = paciente.getPlanoSaude();
+      if (!plano.verificarValidade(data)) {
             throw new PlanoInvalidoException(
                 "O plano do paciente está vencido ou inativo na data da consulta.");}
- String area;
+        String area;
         String procedimento;
 
         if (profissional instanceof Medico) {
