@@ -1340,11 +1340,15 @@ public class Main {
                     "Não foi possível agendar. Verifique os dados e a disponibilidade."
                 );
             }
+   
         } catch (IOException e) {
             System.out.println("Erro ao salvar a consulta: " + e.getMessage());
+        } catch (RegraNegocioException e) {
+            System.out.println("Agendamento não permitido: " + e.getMessage());
         } catch (IllegalArgumentException e) {
             System.out.println("Dados da consulta inválidos: " + e.getMessage());
         }
+
     }
 
     private static void listarConsultas(
