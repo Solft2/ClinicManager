@@ -13,13 +13,38 @@ public class AtendimentoConvenio extends ModalidadeAtendimento {
 
         validarDados(paciente, profissional, data);
 
-        // o paciente tem que ter plano e o plano tem que estar válido no dia da consulta
         if (!paciente.possuiPlanoSaude()) {
             throw new PlanoInvalidoException(
-                "O paciente não possui plano de saúde. Agende como particular.");}
+                "O paciente não possui plano de saúde. Agende a consulta como particular, por favor");}
 
         if (!paciente.getPlanoSaude().verificarValidade(data)) {
             throw new PlanoInvalidoException(
                 "O plano do paciente está vencido ou inativo na data da consulta.");}
+ String area;
+        String procedimento;
+
+        if (profissional instanceof Medico) {
+
+            area = ((Medico) profissional).getEspecialidade();
+            procedimento = "CONSULTA_MEDICA";
+
+        } else if (profissional instanceof Enfermeiro) {
+
+            area = ((Enfermeiro) profissional).getSetor();
+            procedimento = "CONSULTA_ENFERMAGEM";
+
+        } else {
+
+            throw new PlanoInvalidoException(
+                "Tipo de profissional não reconhecido e não registrado no sistema");}
+        
+        if (!plano.consultarCobertura(
+                TipoAtendimento.CONVENIO,
+                area,
+                procedimento)) {
+
+            throw new PlanoInvalidoException(
+                "O plano não possui cobertura para: " + procedimento + " - " + area);}
+        
     }
 }
