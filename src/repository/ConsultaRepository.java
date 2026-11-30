@@ -68,9 +68,32 @@ public class ConsultaRepository {
 
         Agenda agenda = localizarAgenda(consulta.getProfissional());
         HoraAtendimento horario = localizarHorario(agenda, consulta);
-        boolean reservouHorario =
-                consulta.getStatus() == StatusConsultas.AGENDADA &&
-                horario.isDisponivel();
+
+        if (consulta.getStatus() != StatusConsultas.AGENDADA) {
+            throw new RegraNegocioException(
+                "Uma nova consulta deve iniciar como AGENDADA, o status da consulta está incorreto")}
+
+        ModalidadeAtendimento modalidade =
+                ModalidadeAtendimento.criar(consulta.getTipo());
+
+        modalidade.validar(
+            consulta.getPaciente(),
+            agenda.getResponsavel(),
+            horario.getData());
+
+        if (!horario.isDisponivel()) {
+            throw new RegraNegocioException(
+                "O horário escolhido não está disponível");}
+
+        if (!java.time.LocalDateTime.of(
+                horario.getData(),
+                horario.getHoraInicio()
+            ).isAfter(java.time.LocalDateTime.now())) {
+
+            throw new RegraNegocioException(
+                "Não é possível agendar em um horário passado, marque em um horário futuro");}
+
+        boolean reservouHorario = true;
 
         if (reservouHorario &&
             !agenda.ocuparHorario(
