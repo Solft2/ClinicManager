@@ -38,7 +38,7 @@ A aplicação utiliza conceitos de Programação Orientada a Objetos (POO), como
 | Arthur Eric Torres Galvão | 20250055514 |
 | Ketlin Nascimento dos Anjos | 20230065086 |
 | Matheus de Lima Batista | 20250062340 |
-| Sara Torquato Reyes |  |
+| Sara Torquato Reyes | 20240013459 |
 
 ## 3. Tecnologias utilizadas
 
