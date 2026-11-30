@@ -163,53 +163,36 @@ public class ConsultaRepository {
 
         return null;
     }
+    
+    public boolean realizar(String id) throws IOException {
 
-    public boolean atualizar(String id, Consulta novosDados)
-            throws IOException {
+        Consulta consulta = buscarPorId(id);
 
-        Consulta existente = buscarPorId(id);
-        if (existente == null || novosDados == null ||
-            !existente.getId().equals(novosDados.getId()) ||
-            !mesmaReserva(existente, novosDados) ||
-            !referenciasValidas(novosDados)) {
-            return false;
-        }
+        if (consulta == null) {
+            return false;}
 
-        if (consultaAgendadaNoMesmoHorario(
-                novosDados,
-                existente.getId()
-            )) {
-            throw new ConflitoHorarioException(
-                "O paciente ou o profissional já possui uma consulta " +
-                "agendada nesse horário."
-            );
-        }
+        Consulta realizada = new Consulta(
+            consulta.getId(),
+            consulta.getPaciente(),
+            consulta.getProfissional(),
+            consulta.getHorario(),
+            consulta.getTipo(),
+            consulta.getStatus());
 
-        StatusConsultas statusAtual = existente.getStatus();
-        StatusConsultas novoStatus = novosDados.getStatus();
+        if (!realizada.realizar()) {
+            return false;}
 
-        if (statusAtual == StatusConsultas.AGENDADA &&
-            novoStatus == StatusConsultas.CANCELADA) {
-            return cancelar(id);
-        }
+        int indice = consultas.indexOf(consulta);
 
-        if (statusAtual != StatusConsultas.AGENDADA &&
-            statusAtual != novoStatus) {
-            return false;
-        }
-
-        int indice = consultas.indexOf(existente);
-        consultas.set(indice, novosDados);
+        consultas.set(indice, realizada);
 
         try {
             salvarArquivo();
         } catch (IOException e) {
-            consultas.set(indice, existente);
-            throw e;
-        }
+            consultas.set(indice, consulta);
+            throw e;}
 
-        return true;
-    }
+        return true;}
 
  public boolean cancelar(String id) throws IOException {
 
@@ -537,20 +520,6 @@ public class ConsultaRepository {
         }
 
         return false;
-    }
-
-    private boolean mesmaReserva(Consulta primeira, Consulta segunda) {
-        return primeira.getProfissional().getRegistroDoProfissional()
-                    .equalsIgnoreCase(
-                        segunda.getProfissional()
-                                .getRegistroDoProfissional()
-                    ) &&
-               primeira.getHorario().getData()
-                    .equals(segunda.getHorario().getData()) &&
-               primeira.getHorario().getHoraInicio()
-                    .equals(segunda.getHorario().getHoraInicio()) &&
-               primeira.getHorario().getHoraFim()
-                    .equals(segunda.getHorario().getHoraFim());
     }
 
     private Agenda localizarAgenda(ProfissionalSaude profissional) {
