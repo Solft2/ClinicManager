@@ -1416,55 +1416,50 @@ public class Main {
 
         System.out.print("Informe o ID da consulta: ");
         String id = scanner.nextLine();
+
         Consulta consulta = consultaRepository.buscarPorId(id);
 
         if (consulta == null) {
             System.out.println("Consulta não encontrada.");
-            return;
-        }
+            return;}
 
         if (consulta.getStatus() != StatusConsultas.AGENDADA) {
             System.out.println(
-                "Apenas consultas agendadas podem ter o status atualizado."
-            );
-            return;
-        }
+                "Apenas consultas agendadas podem ter o status atualizado.");
+            return;}
 
         System.out.println("1 - REALIZADA");
         System.out.println("2 - CANCELADA");
         System.out.print("Escolha o novo status: ");
+
         int opcaoStatus = lerInteiro(scanner);
 
-        StatusConsultas novoStatus;
-        if (opcaoStatus == 1) {
-            novoStatus = StatusConsultas.REALIZADA;
-        } else if (opcaoStatus == 2) {
-            novoStatus = StatusConsultas.CANCELADA;
-        } else {
-            System.out.println("Status inválido.");
-            return;
-        }
-
-        Consulta novosDados = new Consulta(
-            consulta.getId(),
-            consulta.getPaciente(),
-            consulta.getProfissional(),
-            consulta.getHorario(),
-            consulta.getTipo(),
-            novoStatus
-        );
-
         try {
-            if (consultaRepository.atualizar(id, novosDados)) {
-                System.out.println("Status atualizado com sucesso!");
-            } else {
-                System.out.println("Não foi possível atualizar o status.");
-            }
-        } catch (IOException e) {
-            System.out.println("Erro ao atualizar a consulta: " + e.getMessage());
-        }
-    }
+            boolean sucesso;
 
+            if (opcaoStatus == 1) {
+                sucesso = consultaRepository.realizar(id);
+            } else if (opcaoStatus == 2) {
+                sucesso = consultaRepository.cancelar(id);
+            } else {
+                System.out.println("Status inválido.");
+                return;}
+            
+            if (sucesso) {
+                System.out.println(
+                    "Status atualizado com sucesso!");
+            } else {
+                System.out.println(
+                    "Não foi possível atualizar o status.");}
+
+        } catch (RegraNegocioException e) {
+            System.out.println(e.getMessage());
+
+        } catch (IOException e) {
+            System.out.println(
+                "Erro ao atualizar a consulta: " + e.getMessage());}
+    }
+    
     // remover consulta (so as canceladas, a regra ta no repository)
     private static void removerConsulta(
             Scanner scanner,
