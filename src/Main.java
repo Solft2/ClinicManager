@@ -1483,15 +1483,8 @@ public class Main {
                 DateTimeFormatter.ofPattern("dd/MM/yyyy");
         DateTimeFormatter formatoHora =
                 DateTimeFormatter.ofPattern("HH:mm");
-        
-    private static void imprimirConsulta(Consulta consulta) {
-            if (consulta == null) {
-        System.out.println("Consulta inválida ou nula. ");
-    }
-        var paciente = consulta.getPaciente();
-        var horario = consulta.getHorario();
 
-    String mensagem = String.format (
+        System.out.println(
             "ID: " + consulta.getId() +
             " | Paciente: " + consulta.getPaciente().getNome() +
             " (" + consulta.getPaciente().getProntuario() + ")" +
