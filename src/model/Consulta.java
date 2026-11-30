@@ -1,7 +1,9 @@
 package model;
 import enums.StatusConsultas;
 import java.util.UUID;
-import java.time.Duration;
+import java.time.LocalDate;
+import exceptions.StatusInvalidoException;
+
 
 public class Consulta {
 
@@ -104,23 +106,23 @@ public class Consulta {
         return status;
     }
 
-public boolean realizar() {
- 
-    if (status != StatusConsultas.AGENDADA) {
-        return false;
-    }
+    public boolean realizar() {
 
-    long duracao = Duration.between(horario.getHoraInicio(),horario.getHoraFim()).toMinutes();
+        if (status != StatusConsultas.AGENDADA) {
+            return false;}
 
-    if (!profissional.validarAtendimento(duracao)){
-        return false;
-    }
+        if (horario.getData().isAfter(LocalDate.now())) {
+            throw new StatusInvalidoException("Não é possível marcar a consulta como realizada antes da data agendada, marque após acontecer");}
+
+        long duracao = horario.calcularDuracao();
+
+        if (!profissional.validarAtendimento(duracao)) {
+            return false;}
+
+        status = StatusConsultas.REALIZADA;
+
+        return true;}
     
-
-    status = StatusConsultas.REALIZADA;
-    return true;
-}
-
 public boolean cancelar() {
 
     if (status != StatusConsultas.AGENDADA) {
@@ -140,5 +142,4 @@ public boolean restaurarAgendada() {
     status = StatusConsultas.AGENDADA;
     return true;
 }
-
 }
