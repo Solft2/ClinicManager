@@ -162,7 +162,7 @@ O diagrama UML apresenta a estrutura das classes do sistema e seus relacionament
 ### 10.2. Senhas em texto puro
 
 - **Situação:** o README anexado menciona senhas armazenadas em `usuarios.txt`.
-- **Problema:** não encontrei `usuarios.txt` nem código de autenticação no projeto disponível; portanto, não foi possível confirmar como as senhas são armazenadas.
+- **Problema:** não encontrado `usuarios.txt` nem código de autenticação; portanto, não é possível confirmar como as senhas são armazenadas.
 - **Impacto:** se forem armazenadas sem proteção, alguém com acesso ao arquivo poderá lê-las.
 - **Mitigação:** antes de documentar esse risco como comportamento atual, confirmar a implementação de usuários e senhas no código.
 
