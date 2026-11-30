@@ -34,7 +34,7 @@ A aplicação utiliza conceitos de Programação Orientada a Objetos (POO), como
 
 | Nome | Matrícula |
 |---|---|
-| Amaro Sales de Souza Neto |  |
+| Amaro Sales de Souza Neto | 20240016094 |
 | Arthur Eric Torres Galvão | 20250055514 |
 | Ketlin Nascimento dos Anjos | 20230065086 |
 | Matheus de Lima Batista |  |
