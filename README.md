@@ -244,7 +244,7 @@ O diagrama UML apresenta a estrutura das classes do sistema e seus relacionament
 1. Clone o repositório:
 
    ```bash
-   git clone
+   git clone https://github.com/Solft2/ClinicManager.git
    ```
 
 2. Acesse a pasta do projeto:
@@ -252,6 +252,27 @@ O diagrama UML apresenta a estrutura das classes do sistema e seus relacionament
    ```bash
    cd ClinicManager
    ```
+
+3. Compile:
+
+   ```bash
+   javac -encoding UTF-8 -d bin $(find src -name "*.java")
+   ```
+
+4. Execute a partir da pasta do projeto (onde fica a pasta `dados`):
+
+   ```bash
+   java -cp bin Main
+   ```
+
+### Primeiro acesso
+
+Se não existir nenhum usuário, o sistema cria um administrador:
+
+- **Login:** `admin`
+- **Senha:** `admin123`
+
+O administrador pode cadastrar recepcionistas em **5 - Gerenciar usuários**. A recepcionista não pode cadastrar, atualizar ou remover profissionais, nem gerenciar usuários. Depois de 3 senhas erradas, a conta é bloqueada e só um administrador desbloqueia.
 
 ## 12. Repositório
 
