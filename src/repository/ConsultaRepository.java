@@ -20,6 +20,7 @@ import exceptions.RegraNegocioException;
 import model.Agenda;
 import model.Consulta;
 import model.HoraAtendimento;
+import model.ModalidadeAtendimento;
 import model.Paciente;
 import model.ProfissionalSaude;
 import model.TipoAtendimento;
