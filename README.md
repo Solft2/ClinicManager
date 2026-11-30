@@ -34,9 +34,11 @@ A aplicação utiliza conceitos de Programação Orientada a Objetos (POO), como
 
 | Nome | Matrícula |
 |---|---|
-|  |  |
-|  |  |
-|  |  |
+| Amaro Sales de Souza Neto |  |
+| Arthur Eric Torres Galvão |  |
+| Ketlin Nascimento dos Anjos |  |
+| Matheus de Lima Batista |  |
+| Sara Torquato Reyes |  |
 
 ## 3. Tecnologias utilizadas
 
@@ -237,7 +239,7 @@ O diagrama UML apresenta a estrutura das classes do sistema e seus relacionament
 
 ### Pré-requisitos
 
-- Java instalado.
+- Java (JDK) instalado.
 
 ### Como executar
 
