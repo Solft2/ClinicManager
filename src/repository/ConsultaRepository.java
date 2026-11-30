@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 import enums.StatusConsultas;
+import exceptions.AtendimentoInvalidoException;
 import exceptions.RegraNegocioException;
 import model.Agenda;
 import model.Consulta;
@@ -81,7 +82,15 @@ public class ConsultaRepository {
             consulta.getPaciente(),
             agenda.getResponsavel(),
             horario.getData());
+        
+            long duracao = horario.calcularDuracao();
 
+        
+            if (!agenda.getResponsavel().validarAtendimento(duracao)) {
+                throw new AtendimentoInvalidoException(
+                    "Atendimento inválido: Verifique se o profissional está ativo e se a duração do horário é permitida."
+                );
+         }
         if (!horario.isDisponivel()) {
             throw new RegraNegocioException(
                 "O horário escolhido não está disponível");}
@@ -247,6 +256,8 @@ public class ConsultaRepository {
 
     return true;
 }
+
+
 
     // so deixo remover consulta cancelada, fiz assim pq se ela tiver agendada
     // o horario ia continuar ocupado na agenda, e se ja foi realizada ela faz

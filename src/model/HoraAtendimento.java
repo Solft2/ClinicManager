@@ -2,6 +2,7 @@ package model;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.Duration;
 
 public class HoraAtendimento {
 
@@ -50,6 +51,10 @@ public class HoraAtendimento {
 
     public boolean isDisponivel() {
         return disponivel;
+    }
+
+    public long calcularDuracao() {
+    return Duration.between(horaInicio, horaFim).toMinutes();
     }
 
     public boolean verificarConflito(HoraAtendimento outro) {

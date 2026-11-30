@@ -19,6 +19,7 @@ import model.TipoAtendimento;
 import model.Usuario;
 import enums.Perfil;
 import enums.StatusConsultas;
+import exceptions.AtendimentoInvalidoException;
 import exceptions.LoginInvalidoException;
 import exceptions.RegraNegocioException;
 
@@ -1331,15 +1332,19 @@ public class Main {
                 horario,
                 tipo
             );
-
-            if (consultaRepository.cadastrar(consulta)) {
-                System.out.println("Consulta agendada com sucesso!");
+           try {
+            if (consultaRepository.cadastrar(consulta)) {       
+                System.out.println("Consulta agendada com sucesso!");      
                 System.out.println("ID: " + consulta.getId());
-            } else {
-                System.out.println(
-                    "Não foi possível agendar. Verifique os dados e a disponibilidade."
-                );
+    
+            } else {      
+                System.out.println(            
+                    "Não foi possível agendar. Verifique os dados e a disponibilidade."     
+                );  
             }
+} catch (AtendimentoInvalidoException e) {
+    System.out.println(e.getMessage());
+}
    
         } catch (IOException e) {
             System.out.println("Erro ao salvar a consulta: " + e.getMessage());

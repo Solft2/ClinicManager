@@ -1,6 +1,7 @@
 package model;
 import enums.StatusConsultas;
 import java.util.UUID;
+import java.time.Duration;
 
 public class Consulta {
 
@@ -108,6 +109,13 @@ public boolean realizar() {
     if (status != StatusConsultas.AGENDADA) {
         return false;
     }
+
+    long duracao = Duration.between(horario.getHoraInicio(),horario.getHoraFim()).toMinutes();
+
+    if (!profissional.validarAtendimento(duracao)){
+        return false;
+    }
+    
 
     status = StatusConsultas.REALIZADA;
     return true;

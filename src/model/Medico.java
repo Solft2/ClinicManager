@@ -36,4 +36,9 @@ public class Medico extends ProfissionalSaude {
 
         System.out.println("Médico " + getNome() + " realizando atendimento.");
     }
+
+    @Override 
+    public boolean validarAtendimento(long duracao){
+        return getStatus() && duracao == 15;
+    }
 }

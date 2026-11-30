@@ -37,4 +37,8 @@ public class Enfermeiro extends ProfissionalSaude {
 
         System.out.println("Enfermeiro " + getNome() + " realizando atendimento.");
     }
+    @Override
+    public boolean validarAtendimento(long duracao){
+        return getStatus() && duracao == 30;
+    }
 }
