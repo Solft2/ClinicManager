@@ -37,7 +37,7 @@ A aplicação utiliza conceitos de Programação Orientada a Objetos (POO), como
 | Amaro Sales de Souza Neto | 20240016094 |
 | Arthur Eric Torres Galvão | 20250055514 |
 | Ketlin Nascimento dos Anjos | 20230065086 |
-| Matheus de Lima Batista |  |
+| Matheus de Lima Batista | 20250062340 |
 | Sara Torquato Reyes |  |
 
 ## 3. Tecnologias utilizadas
@@ -57,133 +57,89 @@ A persistência permite manter as informações cadastradas mesmo após o encerr
 
 ## 5. Funcionalidades do sistema
 
-> As funcionalidades abaixo representam o escopo previsto para o sistema. A situação de implementação de cada uma deverá ser confirmada conforme o código-fonte.
+O menu atual permite:
 
-### Gerenciamento de pacientes
+### Pacientes
+- Cadastrar, listar, buscar, atualizar e remover pacientes.
 
-- Cadastrar pacientes.
-- Consultar pacientes.
-- Atualizar dados dos pacientes.
-- Remover pacientes.
+### Profissionais
+- Cadastrar, listar, buscar, atualizar e remover médicos e enfermeiros.
 
-### Gerenciamento de profissionais
+### Agendas
+- Cadastrar e listar horários.
+- Consultar disponibilidade.
+- Ocupar e liberar horários.
 
-- Cadastrar profissionais.
-- Consultar profissionais.
-- Remover profissionais.
-- Diferenciar médicos e enfermeiros por meio de herança.
-
-### Agendamentos e consultas
-
-- Gerenciar agendas dos profissionais.
-- Verificar disponibilidade de horários.
-- Realizar agendamentos.
+### Consultas
+- Agendar, listar e buscar consultas.
 - Cancelar consultas.
-- Controlar os estados das consultas.
+- Atualizar o status para `REALIZADA` ou `CANCELADA`.
 
-### Planos de saúde
+### Planos de saúde 
 
-- Gerenciar planos de saúde.
-- Consultar informações dos planos.
-- Cadastrar e atualizar informações de cobertura.
+- Associar um plano válido a um paciente e remover essa associação. (`Paciente`)
+- Verificar se um plano está ativo, dentro da validade e vinculado a uma operadora ativa. (`PlanoSaude`)
+- Ativar ou desativar um plano. (`PlanoSaude`)
+- Adicionar coberturas a um plano e consultar se ele cobre um tipo de atendimento, especialidade e procedimento. (`PlanoSaude`)
+- Verificar, atualizar, ativar ou desativar uma cobertura. (`CoberturaPlano`)
+- Atualizar os dados de contato de uma operadora e ativá-la ou desativá-la. (`Operadora`)
+
 
 ## 6. Perfis de acesso e permissões
 
-O sistema prevê diferentes perfis de usuários, cada um com responsabilidades específicas.
-
-### Recepcionista
-
-Responsável pelo gerenciamento administrativo da clínica.
-
-**Permissões previstas:**
-
-- Cadastrar, consultar, atualizar e remover pacientes.
-- Cadastrar e consultar profissionais, conforme as permissões definidas.
-- Consultar agendas e horários disponíveis.
-- Realizar agendamentos e cancelamentos.
-- Consultar informações dos planos de saúde.
-- Cadastrar e atualizar planos e suas coberturas.
-
-### Médico
-
-Responsável pelos atendimentos médicos e registros clínicos.
-
-**Permissões previstas:**
-
-- Consultar sua própria agenda.
-- Visualizar informações clínicas dos pacientes relacionados aos seus atendimentos.
-- Realizar atendimentos.
-- Registrar informações nos prontuários.
-- Solicitar e registrar exames.
-- Consultar resultados de exames relacionados aos pacientes atendidos.
-- Emitir receitas para pacientes atendidos por ele.
-- Configurar horários de atendimento e disponibilidade.
-
-### Enfermeiro
-
-Responsável pelas atividades relacionadas à enfermagem.
-
-**Permissões previstas:**
-
-- Consultar sua própria agenda.
-- Realizar atendimentos e procedimentos de enfermagem.
-- Registrar informações relacionadas aos procedimentos realizados.
-- O enfermeiro não poderá emitir receitas médicas.
-
-### Paciente
-
-Responsável por consultar suas próprias informações e utilizar os serviços disponíveis.
-
-**Permissões previstas:**
-
-- Consultar seus dados cadastrais.
-- Consultar suas próprias consultas.
-- Solicitar cancelamentos.
-- Consultar exames, resultados e receitas vinculados ao seu prontuário.
-- Consultar informações autorizadas do próprio prontuário.
-- Consultar dados do seu plano de saúde.
-- Atualizar informações cadastrais permitidas.
-
-### Responsável legal
-
-Poderá possuir uma conta própria no sistema e ser vinculado a um ou mais pacientes menores de idade.
-
-**Permissões previstas:**
-
-- Consultar pacientes vinculados à sua conta.
-- Agendar consultas em nome dos pacientes vinculados.
-- Solicitar cancelamentos.
-- Consultar exames, resultados e receitas conforme as permissões autorizadas.
-- Consultar e atualizar dados cadastrais autorizados.
-
-> O acesso deverá respeitar a existência de um vínculo válido e de autorização registrada.
+| Perfil | Permissões |
+|---|---|
+| Administrador | Cadastrar recepcionistas e gerenciar usuários. |
+| Recepcionista | Cadastrar, consultar, atualizar e remover pacientes; consultar e gerenciar profissionais; consultar agendas; realizar agendamentos e cancelamentos; consultar e gerenciar planos e coberturas. |
+| Médico | **Previsto:** consultar a própria agenda, realizar atendimentos e acessar registros clínicos, exames e receitas de seus pacientes. |
+| Enfermeiro | **Previsto:** consultar a própria agenda, realizar atendimentos de enfermagem e registrar procedimentos. |
+| Paciente | **Previsto:** consultar e atualizar dados próprios, consultas, prontuário e informações do plano. |
+| Responsável legal | **Previsto:** acessar informações e realizar operações para pacientes vinculados, mediante autorização. |
 
 ## 7. Estados das consultas
 
-As consultas possuem estados que representam as etapas do atendimento:
+A enumeração `StatusConsultas` define três estados:
 
 | Estado | Descrição |
 |---|---|
-| **Agendada** | Consulta registrada na agenda. |
-| **Confirmada** | Consulta confirmada. |
-| **Em andamento** | Atendimento iniciado. |
-| **Concluída** | Atendimento finalizado com registro correspondente. |
-| **Cancelada** | Consulta cancelada, com liberação do horário. |
+| `AGENDADA` | Consulta marcada e horário reservado. |
+| `REALIZADA` | Consulta marcada como realizada. |
+| `CANCELADA` | Consulta cancelada e horário liberado. |
 
-As transições entre os estados deverão respeitar as regras de negócio do sistema.
+As transições implementadas são:
+
+- `AGENDADA` → `REALIZADA`
+- `AGENDADA` → `CANCELADA`
+
 
 ## 8. Regras de negócio
 
-1. **Conflito de horários do médico:** um médico não pode possuir duas consultas no mesmo horário.
-2. **Conflito de horários do paciente:** um paciente não pode possuir consultas com horários conflitantes.
-3. **Liberação de horário:** quando uma consulta for cancelada, seu horário deverá voltar a ficar disponível na agenda do profissional.
-4. **Emissão de receitas:** um médico só poderá emitir receitas para pacientes que tenham sido atendidos por ele.
-5. **Vínculo do prontuário:** cada prontuário deverá pertencer a um único paciente.
-6. **Conclusão de consulta:** uma consulta não poderá ser finalizada sem possuir um registro de atendimento válido.
-7. **Profissional inativo:** um profissional inativo não poderá receber novos agendamentos.
-8. **Restrição do enfermeiro:** um enfermeiro não poderá emitir receitas médicas.
-9. **Remoção de profissionais:** um profissional não poderá ser removido enquanto possuir consultas futuras agendadas.
-10. **Acesso do responsável legal:** um responsável legal só poderá acessar informações e realizar operações em nome de pacientes com os quais possua vínculo válido e autorização registrada.
+### Regras implementadas
+
+1. Um paciente não pode ser cadastrado com prontuário já existente. (`PacienteRepository`)
+2. Um paciente só pode ser atualizado se estiver cadastrado. (`PacienteRepository`)
+3. Um paciente só pode ser removido se estiver cadastrado. (`PacienteRepository`)
+4. Um profissional não pode ser cadastrado com registro já existente. (`ProfissionalSaudeRepository`)
+5. Um profissional só pode ser atualizado se estiver cadastrado. (`ProfissionalSaudeRepository`)
+6. A atualização não pode atribuir a um profissional o registro de outro já cadastrado. (`ProfissionalSaudeRepository`)
+7. A atualização deve manter o tipo do profissional: médico ou enfermeiro. (`ProfissionalSaudeRepository`)
+8. Um profissional só pode ser removido se estiver cadastrado. (`ProfissionalSaudeRepository`)
+9. Uma agenda precisa ter um profissional responsável. (`Agenda`)
+10. Não é possível adicionar um horário nulo à agenda. (`Agenda`)
+11. A agenda recusa horários que conflitam com outro horário cadastrado. (`Agenda`, `HoraAtendimento`)
+12. Um profissional inativo não tem horários considerados disponíveis. (`Agenda`)
+13. A data de um horário não pode ser nula. (`HoraAtendimento`)
+14. Os horários de início e fim não podem ser nulos. (`HoraAtendimento`)
+15. O início do horário deve ser anterior ao fim. (`HoraAtendimento`)
+16. O identificador da consulta não pode ser vazio. (`Consulta`)
+17. Uma consulta precisa de paciente, profissional, horário, tipo e status. (`Consulta`)
+18. O cadastro de consulta verifica se o identificador não está repetido, se as referências e o horário existem e se já há uma consulta agendada para o mesmo profissional e horário. (`ConsultaRepository`)
+
+### Polimorfismo
+
+- `ProfissionalSaude` declara `consultarAgenda()` e `realizarAtendimento()` como métodos abstratos. `Medico` e `Enfermeiro` fornecem implementações próprias.
+- O repositório mantém médicos e enfermeiros em uma coleção de `ProfissionalSaude`, usando o tipo específico de cada objeto ao salvar e carregar os dados.
+- O menu cria um `Medico` ou `Enfermeiro` conforme o tipo selecionado, mas trabalha com a variável comum `ProfissionalSaude`.
 
 ## 9. Diagrama UML
 
@@ -203,13 +159,13 @@ O diagrama UML apresenta a estrutura das classes do sistema e seus relacionament
 - **Mitigação:** implementar controle de concorrência, garantindo que a verificação e a reserva do horário ocorram de forma atômica. A segunda tentativa deverá ser recusada e informar que o horário não está mais disponível.
 - **Classes envolvidas:** `Agenda`, `HoraAtendimento` e `Consulta`.
 
-### 10.2. Acesso indevido a informações do paciente
+### 10.2. Senhas em texto puro
 
-- **Situação:** um usuário tenta acessar dados pessoais ou informações do prontuário sem autorização.
-- **Problema:** o sistema não verifica corretamente a autenticação e as permissões do usuário.
-- **Impacto:** informações pessoais e clínicas podem ser acessadas indevidamente, comprometendo a privacidade dos pacientes.
-- **Mitigação:** implementar autenticação e autorização por perfil, verificando a identidade, as permissões e, quando aplicável, o vínculo com o paciente. Acesso sem autorização deverá ser negado.
-- **Classes envolvidas:** `Usuario`, `Paciente`, `Prontuario` e `ResponsavelLegal`.
+- **Situação:** o README anexado menciona senhas armazenadas em `usuarios.txt`.
+- **Problema:** não encontrei `usuarios.txt` nem código de autenticação no projeto disponível; portanto, não foi possível confirmar como as senhas são armazenadas.
+- **Impacto:** se forem armazenadas sem proteção, alguém com acesso ao arquivo poderá lê-las.
+- **Mitigação:** antes de documentar esse risco como comportamento atual, confirmar a implementação de usuários e senhas no código.
+
 
 ### 10.3. Desativação de profissional com consultas pendentes
 
@@ -219,21 +175,23 @@ O diagrama UML apresenta a estrutura das classes do sistema e seus relacionament
 - **Mitigação:** verificar a existência de consultas futuras e impedir a desativação definitiva até que elas sejam canceladas ou reagendadas para outro profissional disponível, preservando o histórico.
 - **Classes envolvidas:** `ProfissionalSaude`, `Medico`, `Agenda` e `Consulta`.
 
-### 10.4. Utilização de plano de saúde vencido
+### 10.4. Campos contendo ponto e vírgula
 
-- **Situação:** um recepcionista realiza um agendamento utilizando um plano de saúde vencido ou sem cobertura para o atendimento.
-- **Problema:** o sistema confirma o agendamento sem verificar a validade do plano e a cobertura da especialidade ou modalidade.
-- **Impacto:** a clínica pode registrar uma consulta como coberta por um plano que não oferece cobertura, causando problemas administrativos e financeiros.
-- **Mitigação:** verificar a validade do plano, o status da operadora e a cobertura para a especialidade ou modalidade desejada. Caso a validação falhe, o atendimento não deverá ser confirmado como convênio.
-- **Classes envolvidas:** `PlanoSaude`, `Paciente`, `Consulta`, `CoberturaPlano` e `Operadora`.
+- **Situação:** um dado cadastrado contém `;`, que também é usado como separador dos arquivos `.txt`.
+- **Problema:** os repositórios dividem os registros pelo ponto e vírgula e não escapam esse caractere nos valores.
+- **Impacto:** o registro pode ser interpretado com campos incorretos ou rejeitado ao carregar os dados.
+- **Mitigação:** escapar o separador, validar e rejeitar `;` nos campos ou usar um formato com suporte a delimitadores, como CSV corretamente tratado.
+- **Classes envolvidas:** `PacienteRepository`, `ProfissionalSaudeRepository`, `AgendaRepository` e `ConsultaRepository`.
 
-### 10.5. Alteração da disponibilidade de um profissional com consultas agendadas
 
-- **Situação:** um médico altera ou remove horários de atendimento que já possuem consultas agendadas.
-- **Problema:** a disponibilidade é modificada sem verificar os agendamentos associados.
-- **Impacto:** consultas podem permanecer registradas em horários nos quais o profissional não estará disponível.
-- **Mitigação:** verificar a existência de consultas futuras nos horários afetados e impedir a alteração até que os conflitos sejam resolvidos por cancelamento ou reagendamento. Após isso, atualizar a disponibilidade.
-- **Classes envolvidas:** `Agenda`, `Medico`, `HoraAtendimento` e `Consulta`.
+### 10.5. Liberação manual de horário reservado
+
+- **Situação:** um horário com consulta agendada é liberado pelo menu de agendas.
+- **Problema:** a operação de liberar horário não verifica se há uma consulta `AGENDADA` vinculada àquele horário.
+- **Impacto:** o horário pode voltar a aparecer como disponível, permitindo uma nova reserva enquanto a consulta original continua registrada.
+- **Mitigação:** verificar as consultas vinculadas antes de liberar o horário e impedir a operação enquanto houver consulta agendada.
+- **Classes envolvidas:** `Main`, `Agenda`, `HoraAtendimento` e `ConsultaRepository`.
+
 
 ## 11. Instruções para execução
 
