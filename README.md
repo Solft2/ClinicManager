@@ -36,7 +36,7 @@ A aplicação utiliza conceitos de Programação Orientada a Objetos (POO), como
 |---|---|
 | Amaro Sales de Souza Neto |  |
 | Arthur Eric Torres Galvão |  |
-| Ketlin Nascimento dos Anjos |  |
+| Ketlin Nascimento dos Anjos | 20230065086 |
 | Matheus de Lima Batista |  |
 | Sara Torquato Reyes |  |
 
