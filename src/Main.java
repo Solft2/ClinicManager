@@ -16,13 +16,17 @@ import model.ProfissionalSaude;
 import model.Medico;
 import model.Enfermeiro;
 import model.TipoAtendimento;
+import model.Usuario;
+import enums.Perfil;
 import enums.StatusConsultas;
+import exceptions.LoginInvalidoException;
 import exceptions.RegraNegocioException;
 
 import repository.ConsultaRepository;
 import repository.PacienteRepository;
 import repository.AgendaRepository;
 import repository.ProfissionalSaudeRepository;
+import repository.UsuarioRepository;
 
 public class Main {
 
@@ -46,15 +50,29 @@ public class Main {
                   agendas
                 );
 
+            UsuarioRepository usuarioRepository = new UsuarioRepository();
+
+            // so entra no menu depois de logar
+            Usuario usuarioLogado = fazerLogin(scanner, usuarioRepository);
+
+            if (usuarioLogado == null) {
+                System.out.println("Encerrando o sistema...");
+                return;
+            }
+
             int opcao;
         
 
             do {
                 System.out.println("\n===== CLINIC MANAGER =====");
+                System.out.println("Logado como: " + usuarioLogado.getLogin()
+                        + " (" + usuarioLogado.getPerfil() + ")");
                 System.out.println("1 - Gerenciar pacientes");
                 System.out.println("2 - Gerenciar profissionais");
                 System.out.println("3 - Gerenciar agendas");
                 System.out.println("4 - Gerenciar consultas");
+                System.out.println("5 - Gerenciar usuários");
+                System.out.println("6 - Trocar de usuário");
                 System.out.println("0 - Sair");
                 System.out.print("Escolha uma opção: ");
 
@@ -67,7 +85,8 @@ public class Main {
                         break;
 
                     case 2:
-                        menuProfissionais(scanner, profissionalRepository, consultaRepository);
+                        menuProfissionais(scanner, profissionalRepository,
+                                consultaRepository, usuarioLogado);
                         break;
 
                     case 3:
@@ -88,6 +107,25 @@ public class Main {
                             agendas
                         );
                         break;
+                    case 5:
+                        // so admin mexe nos usuarios
+                        if (!usuarioLogado.isAdministrador()) {
+                            System.out.println("Acesso negado: apenas administradores.");
+                            break;
+                        }
+                        menuUsuarios(scanner, usuarioRepository);
+                        break;
+
+                    case 6:
+                        // permite trocar de usuario sem encerrar o sistema
+                        usuarioLogado = fazerLogin(scanner, usuarioRepository);
+
+                        if (usuarioLogado == null) {
+                            opcao = 0;
+                            System.out.println("Encerrando o sistema...");
+                        }
+                        break;
+
                     case 0:
                         System.out.println("Encerrando o sistema...");
                         break;
@@ -111,6 +149,148 @@ public class Main {
         } catch (NumberFormatException e) {
             return -1;
         }
+    }
+
+    // ==========================================
+    // LOGIN E USUARIOS
+    // ==========================================
+
+    // fica pedindo login ate acertar. se deixar o login em branco
+    // retorna null, ai o programa fecha
+    private static Usuario fazerLogin(
+            Scanner scanner,
+            UsuarioRepository usuarioRepository) {
+
+        while (true) {
+            System.out.println("\n===== LOGIN =====");
+            System.out.print("Login (em branco para sair): ");
+            String login = scanner.nextLine();
+
+            if (login.trim().isEmpty()) {
+                return null;
+            }
+
+            System.out.print("Senha: ");
+            String senha = scanner.nextLine();
+
+            try {
+                Usuario usuario = usuarioRepository.autenticar(login, senha);
+                System.out.println("Bem-vindo(a), " + usuario.getLogin() + "!");
+                return usuario;
+            } catch (LoginInvalidoException e) {
+                System.out.println(e.getMessage());
+            }
+        }
+    }
+
+    private static void menuUsuarios(
+            Scanner scanner,
+            UsuarioRepository usuarioRepository) {
+
+        int opcao;
+
+        do {
+            System.out.println("\n===== GERENCIAR USUÁRIOS =====");
+            System.out.println("1 - Cadastrar usuário");
+            System.out.println("2 - Listar usuários");
+            System.out.println("3 - Desbloquear usuário");
+            System.out.println("0 - Voltar");
+            System.out.print("Escolha uma opção: ");
+
+            opcao = lerInteiro(scanner);
+
+            switch (opcao) {
+                case 1:
+                    cadastrarUsuario(scanner, usuarioRepository);
+                    break;
+
+                case 2:
+                    listarUsuarios(usuarioRepository);
+                    break;
+
+                case 3:
+                    desbloquearUsuario(scanner, usuarioRepository);
+                    break;
+
+                case 0:
+                    break;
+
+                default:
+                    System.out.println("Opção inválida!");
+            }
+
+        } while (opcao != 0);
+    }
+
+    private static void cadastrarUsuario(
+            Scanner scanner,
+            UsuarioRepository usuarioRepository) {
+
+        System.out.println("\n--- CADASTRAR USUÁRIO ---");
+
+        System.out.print("Login: ");
+        String login = scanner.nextLine();
+
+        System.out.print("Senha (mínimo 6 caracteres): ");
+        String senha = scanner.nextLine();
+
+        System.out.println("1 - ADMINISTRADOR");
+        System.out.println("2 - RECEPCIONISTA");
+        System.out.print("Perfil: ");
+        int opcaoPerfil = lerInteiro(scanner);
+
+        Perfil perfil;
+
+        if (opcaoPerfil == 1) {
+            perfil = Perfil.ADMINISTRADOR;
+        } else if (opcaoPerfil == 2) {
+            perfil = Perfil.RECEPCIONISTA;
+        } else {
+            System.out.println("Perfil inválido.");
+            return;
+        }
+
+        // o construtor do Usuario ja valida login e senha, por isso o try
+        try {
+            Usuario novo = new Usuario(login, senha, perfil);
+
+            if (usuarioRepository.cadastrar(novo)) {
+                System.out.println("Usuário cadastrado com sucesso!");
+            } else {
+                System.out.println("Já existe um usuário com esse login.");
+            }
+        } catch (RegraNegocioException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private static void listarUsuarios(UsuarioRepository usuarioRepository) {
+
+        System.out.println("\n--- LISTA DE USUÁRIOS ---");
+
+        for (Usuario u : usuarioRepository.listarTodos()) {
+            System.out.println(
+                u.getLogin() + " | " + u.getPerfil() + " | " +
+                (u.isBloqueado() ? "Bloqueado" : "Ativo")
+            );
+        }
+    }
+
+    private static void desbloquearUsuario(
+            Scanner scanner,
+            UsuarioRepository usuarioRepository) {
+
+        System.out.print("Login do usuário: ");
+        Usuario usuario = usuarioRepository.buscarPorLogin(scanner.nextLine());
+
+        if (usuario == null) {
+            System.out.println("Usuário não encontrado.");
+            return;
+        }
+
+        usuario.desbloquear();
+        usuarioRepository.salvar();
+        System.out.println("Usuário desbloqueado!");
     }
 
     // ==========================================
@@ -361,7 +541,8 @@ public class Main {
     private static void menuProfissionais(
             Scanner scanner,
             ProfissionalSaudeRepository repository,
-            ConsultaRepository consultaRepository) {
+            ConsultaRepository consultaRepository,
+            Usuario usuarioLogado) {
 
         int opcao;
 
@@ -379,7 +560,14 @@ public class Main {
 
             switch (opcao) {
 
+                // recepcionista so pode listar e buscar, cadastrar/atualizar/remover
+                // é so pro admin. fiz assim pq quem contrata e demite
+                // profissional é a administracao, nao a recepcao
                 case 1:
+                    if (!usuarioLogado.isAdministrador()) {
+                        System.out.println("Acesso negado: apenas administradores.");
+                        break;
+                    }
                     cadastrarProfissional(scanner, repository);
                     break;
 
@@ -392,10 +580,18 @@ public class Main {
                     break;
 
                 case 4:
+                    if (!usuarioLogado.isAdministrador()) {
+                        System.out.println("Acesso negado: apenas administradores.");
+                        break;
+                    }
                     atualizarProfissional(scanner, repository);
                     break;
 
                 case 5:
+                    if (!usuarioLogado.isAdministrador()) {
+                        System.out.println("Acesso negado: apenas administradores.");
+                        break;
+                    }
                     removerProfissional(scanner, repository, consultaRepository);
                     break;
 
