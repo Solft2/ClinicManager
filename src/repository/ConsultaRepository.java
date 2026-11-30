@@ -189,51 +189,64 @@ public class ConsultaRepository {
         return true;
     }
 
-    public boolean cancelar(String id) throws IOException {
-        Consulta consulta = buscarPorId(id);
-        if (consulta == null ||
-            consulta.getStatus() != StatusConsultas.AGENDADA) {
-            return false;
+ public boolean cancelar(String id) throws IOException {
+
+    Consulta consulta = buscarPorId(id);
+
+    if (consulta == null ||
+        consulta.getStatus() != StatusConsultas.AGENDADA) {
+        return false;
+    }
+
+    Agenda agenda = localizarAgenda(consulta.getProfissional());
+
+    if (agenda == null) {
+        return false;
+    }
+
+    HoraAtendimento horario = localizarHorario(agenda, consulta);
+
+    if (horario == null ||
+        !agenda.liberarHorario(
+            horario.getData(),
+            horario.getHoraInicio(),
+            horario.getHoraFim())) {
+        return false;
+    }
+
+    if (!consulta.cancelar()) {
+        horario.ocuparHorario();
+        return false;
+    }
+
+    try {
+
+        agendaRepository.salvar(agendas);
+        salvarArquivo();
+
+    } catch (IOException e) {
+
+        consulta.restaurarAgendada();
+
+        if (!horario.ocuparHorario()) {
+            e.addSuppressed(new IOException(
+                "Não foi possível restaurar o horário reservado."
+            ));
         }
 
-        Agenda agenda = localizarAgenda(consulta.getProfissional());
-        if (agenda == null) {
-            return false;
-        }
-
-        HoraAtendimento horario = localizarHorario(agenda, consulta);
-        if (horario == null ||
-            !agenda.liberarHorario(
-                horario.getData(),
-                horario.getHoraInicio(),
-                horario.getHoraFim())) {
-            return false;
-        }
-
-        consulta.setStatus(StatusConsultas.CANCELADA);
         try {
             agendaRepository.salvar(agendas);
             salvarArquivo();
-        } catch (IOException e) {
-            consulta.setStatus(StatusConsultas.AGENDADA);
-            if (!horario.ocuparHorario()) {
-                e.addSuppressed(new IOException(
-                    "Não foi possível restaurar o horário reservado."
-                ));
-            }
 
-            try {
-                agendaRepository.salvar(agendas);
-                salvarArquivo();
-            } catch (IOException erroRestauracao) {
-                e.addSuppressed(erroRestauracao);
-            }
-
-            throw e;
+        } catch (IOException erroRestauracao) {
+            e.addSuppressed(erroRestauracao);
         }
 
-        return true;
+        throw e;
     }
+
+    return true;
+}
 
     // so deixo remover consulta cancelada, fiz assim pq se ela tiver agendada
     // o horario ia continuar ocupado na agenda, e se ja foi realizada ela faz

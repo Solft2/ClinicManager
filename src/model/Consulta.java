@@ -103,14 +103,34 @@ public class Consulta {
         return status;
     }
 
-    public void setStatus(StatusConsultas status) {
-        if (status == null) {
-            throw new IllegalArgumentException(
-                "O status da consulta não pode ser nulo."
-            );
-        }
-
-        this.status = status;
+public boolean realizar() {
+ 
+    if (status != StatusConsultas.AGENDADA) {
+        return false;
     }
+
+    status = StatusConsultas.REALIZADA;
+    return true;
+}
+
+public boolean cancelar() {
+
+    if (status != StatusConsultas.AGENDADA) {
+        return false;
+    }
+
+    status = StatusConsultas.CANCELADA;
+    return true;
+}
+
+public boolean restaurarAgendada() {
+
+    if (status != StatusConsultas.CANCELADA) {
+        return false;
+    }
+
+    status = StatusConsultas.AGENDADA;
+    return true;
+}
 
 }
