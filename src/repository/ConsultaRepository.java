@@ -72,7 +72,7 @@ public class ConsultaRepository {
 
         if (consulta.getStatus() != StatusConsultas.AGENDADA) {
             throw new RegraNegocioException(
-                "Uma nova consulta deve iniciar como AGENDADA, o status da consulta está incorreto")}
+                "Uma nova consulta deve iniciar como AGENDADA, o status da consulta está incorreto");}
 
         ModalidadeAtendimento modalidade =
                 ModalidadeAtendimento.criar(consulta.getTipo());
