@@ -463,24 +463,41 @@ public class ConsultaRepository {
                horario != null;
     }
 
-    private boolean consultaAgendadaNoMesmoHorario(
+      private boolean consultaAgendadaNoMesmoHorario(
             Consulta consulta,
             String idIgnorado) {
 
         if (consulta.getStatus() != StatusConsultas.AGENDADA) {
-            return false;
-        }
+            return false;}
 
         for (Consulta existente : consultas) {
-            if (existente.getStatus() == StatusConsultas.AGENDADA &&
-                !existente.getId().equals(idIgnorado) &&
-                mesmaReserva(existente, consulta)) {
-                return true;
-            }
-        }
 
-        return false;
-    }
+            if (existente.getStatus() == StatusConsultas.CANCELADA ||
+                existente.getId().equals(idIgnorado)) {
+
+                continue;}
+
+            boolean mesmoPaciente =
+                    existente.getPaciente().getProntuario()
+                        .equals(consulta.getPaciente().getProntuario());
+
+            boolean mesmoProfissional =
+                    existente.getProfissional()
+                        .getRegistroDoProfissional()
+                        .equalsIgnoreCase(
+                            consulta.getProfissional()
+                                .getRegistroDoProfissional());
+            
+            boolean conflito =
+                    existente.getHorario().verificarConflito(
+                        consulta.getHorario());
+
+            if (conflito &&
+                (mesmoPaciente || mesmoProfissional)) {
+
+                return true;}}
+
+        return false;}
 
     private boolean mesmaReserva(Consulta primeira, Consulta segunda) {
         return primeira.getProfissional().getRegistroDoProfissional()
