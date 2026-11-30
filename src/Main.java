@@ -20,6 +20,7 @@ import model.Usuario;
 import enums.Perfil;
 import enums.StatusConsultas;
 import exceptions.AtendimentoInvalidoException;
+import exceptions.ConflitoHorarioException;
 import exceptions.LoginInvalidoException;
 import exceptions.RegraNegocioException;
 
@@ -1343,6 +1344,8 @@ public class Main {
                 );  
             }
 } catch (AtendimentoInvalidoException e) {
+    System.out.println(e.getMessage());
+} catch(ConflitoHorarioException e){
     System.out.println(e.getMessage());
 }
    

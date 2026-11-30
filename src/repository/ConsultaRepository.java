@@ -17,6 +17,7 @@ import java.util.Map;
 
 import enums.StatusConsultas;
 import exceptions.AtendimentoInvalidoException;
+import exceptions.ConflitoHorarioException;
 import exceptions.RegraNegocioException;
 import model.Agenda;
 import model.Consulta;
@@ -63,9 +64,15 @@ public class ConsultaRepository {
         }
 
         if (buscarPorId(consulta.getId()) != null ||
-            !referenciasValidas(consulta) ||
-            consultaAgendadaNoMesmoHorario(consulta, null)) {
+            !referenciasValidas(consulta)) {
             return false;
+        }
+
+        if (consultaAgendadaNoMesmoHorario(consulta, null)) {
+            throw new ConflitoHorarioException(
+                "O paciente ou o profissional já possui uma consulta " +
+                "agendada nesse horário."
+            );
         }
 
         Agenda agenda = localizarAgenda(consulta.getProfissional());
@@ -164,12 +171,18 @@ public class ConsultaRepository {
         if (existente == null || novosDados == null ||
             !existente.getId().equals(novosDados.getId()) ||
             !mesmaReserva(existente, novosDados) ||
-            !referenciasValidas(novosDados) ||
-            consultaAgendadaNoMesmoHorario(
+            !referenciasValidas(novosDados)) {
+            return false;
+        }
+
+        if (consultaAgendadaNoMesmoHorario(
                 novosDados,
                 existente.getId()
             )) {
-            return false;
+            throw new ConflitoHorarioException(
+                "O paciente ou o profissional já possui uma consulta " +
+                "agendada nesse horário."
+            );
         }
 
         StatusConsultas statusAtual = existente.getStatus();
@@ -488,19 +501,20 @@ public class ConsultaRepository {
                horario != null;
     }
 
-      private boolean consultaAgendadaNoMesmoHorario(
+    private boolean consultaAgendadaNoMesmoHorario(
             Consulta consulta,
             String idIgnorado) {
 
         if (consulta.getStatus() != StatusConsultas.AGENDADA) {
-            return false;}
+            return false;
+        }
 
         for (Consulta existente : consultas) {
 
-            if (existente.getStatus() == StatusConsultas.CANCELADA ||
+            if (existente.getStatus() != StatusConsultas.AGENDADA ||
                 existente.getId().equals(idIgnorado)) {
-
-                continue;}
+                continue;
+            }
 
             boolean mesmoPaciente =
                     existente.getPaciente().getProntuario()
@@ -512,17 +526,18 @@ public class ConsultaRepository {
                         .equalsIgnoreCase(
                             consulta.getProfissional()
                                 .getRegistroDoProfissional());
-            
+
             boolean conflito =
                     existente.getHorario().verificarConflito(
                         consulta.getHorario());
 
-            if (conflito &&
-                (mesmoPaciente || mesmoProfissional)) {
+            if (conflito && (mesmoPaciente || mesmoProfissional)) {
+                return true;
+            }
+        }
 
-                return true;}}
-
-        return false;}
+        return false;
+    }
 
     private boolean mesmaReserva(Consulta primeira, Consulta segunda) {
         return primeira.getProfissional().getRegistroDoProfissional()
