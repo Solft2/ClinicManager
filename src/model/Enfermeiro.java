@@ -35,8 +35,19 @@ public class Enfermeiro extends ProfissionalSaude {
 
         System.out.println("Enfermeiro " + getNome() + " realizando atendimento.");
     }
+   
     @Override
-    public boolean validarAtendimento(long duracao){
-        return getStatus() && duracao == 30;
-    }
+    public boolean validarAtendimento(Consulta consulta) {
+        if (consulta == null || !getStatus()) {
+            return false;}
+        long duracao = consulta.getHorario().calcularDuracao();
+        return duracao > 0 && duracao <= 30;}
+
+    @Override
+    public String getAreaAtuacao() {
+        return setor;}
+    
+    @Override
+    public String getProcedimentoConvenio() {
+        return "CONSULTA_ENFERMAGEM";}
 }
