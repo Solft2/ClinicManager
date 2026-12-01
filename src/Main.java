@@ -23,6 +23,7 @@ import exceptions.AtendimentoInvalidoException;
 import exceptions.ConflitoHorarioException;
 import exceptions.LoginInvalidoException;
 import exceptions.RegraNegocioException;
+import exceptions.DadoInvalidoException;
 
 import repository.ConsultaRepository;
 import repository.PacienteRepository;
@@ -418,7 +419,10 @@ public class Main {
             switch (opcao) {
 
                 case 1:
-                    cadastrarPaciente(scanner, repository);
+                    try {
+                        cadastrarPaciente(scanner, repository);
+                    } catch (DadoInvalidoException e) {
+                        System.out.println(e.getMessage());}
                     break;
 
                 case 2:
@@ -430,8 +434,11 @@ public class Main {
                     break;
 
                 case 4:
-                    atualizarPaciente(scanner, repository);
-                    break;
+                    try {
+                        atualizarPaciente(scanner, repository);
+                    } catch (DadoInvalidoException e) {
+                        System.out.println(e.getMessage());}
+                 break;
 
                 case 5:
                     removerPaciente(scanner, repository, consultaRepository);
@@ -665,11 +672,14 @@ public class Main {
                 case 1:
                     if (!usuarioLogado.isAdministrador()) {
                         System.out.println("Acesso negado: apenas administradores.");
-                        break;
-                    }
-                    cadastrarProfissional(scanner, repository);
+                        break;}
+                    
+                    try {
+                        cadastrarProfissional(scanner, repository);
+                    } catch (DadoInvalidoException e) {
+                        System.out.println(e.getMessage());}
                     break;
-
+                    
                 case 2:
                     listarProfissionais(repository);
                     break;
@@ -683,7 +693,10 @@ public class Main {
                         System.out.println("Acesso negado: apenas administradores.");
                         break;
                     }
-                    atualizarProfissional(scanner, repository);
+                    try {
+                        atualizarProfissional(scanner, repository);
+                    } catch (DadoInvalidoException e) {
+                        System.out.println(e.getMessage());}
                     break;
 
                 case 5:
