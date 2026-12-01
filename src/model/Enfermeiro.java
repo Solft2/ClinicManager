@@ -1,4 +1,3 @@
-
 package model;
 
 public class Enfermeiro extends ProfissionalSaude {
@@ -12,15 +11,15 @@ public class Enfermeiro extends ProfissionalSaude {
         super(nome, telefone, email, status, dataContratacao,
               registroDoProfissional);
 
-        this.setor = setor;
-    }
+        validarCampo(setor, "Setor", false);
+        this.setor = setor;}
 
     public String getSetor() {
         return setor;
     }
-
     public void setSetor(String setor) {
-        this.setor = setor;
+        validarCampo(setor, "Setor", false);
+        this.setor = setor;}
     }
 
     @Override
