@@ -1152,6 +1152,17 @@ public class Main {
             LocalDate data = lerData(scanner);
             LocalTime inicio = lerHorario(scanner, "Horário de início");
             LocalTime fim = lerHorario(scanner, "Horário de fim");
+            if (data.isBefore(LocalDate.now())) {
+                throw new IllegalArgumentException(
+                    "Não é possível cadastrar um horário em uma data passada.");}
+
+            if (data.equals(LocalDate.now()) &&
+                !inicio.isAfter(LocalTime.now())) {
+
+                throw new IllegalArgumentException(
+                    "Não é possível cadastrar um horário que já passou."
+                );
+            }
 
             HoraAtendimento novoHorario =
                     new HoraAtendimento(data, inicio, fim);
