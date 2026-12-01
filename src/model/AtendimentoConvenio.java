@@ -21,23 +21,9 @@ public class AtendimentoConvenio extends ModalidadeAtendimento {
       if (!plano.verificarValidade(data)) {
             throw new PlanoInvalidoException(
                 "O plano do paciente está vencido ou inativo na data da consulta.");}
-        String area;
-        String procedimento;
-
-        if (profissional instanceof Medico) {
-
-            area = ((Medico) profissional).getEspecialidade();
-            procedimento = "CONSULTA_MEDICA";
-
-        } else if (profissional instanceof Enfermeiro) {
-
-            area = ((Enfermeiro) profissional).getSetor();
-            procedimento = "CONSULTA_ENFERMAGEM";
-
-        } else {
-
-            throw new PlanoInvalidoException(
-                "Tipo de profissional não reconhecido e não registrado no sistema");}
+     
+        String area = profissional.getAreaAtuacao();
+        String procedimento = profissional.getProcedimentoConvenio();
         
         if (!plano.consultarCobertura(
                 TipoAtendimento.CONVENIO,
