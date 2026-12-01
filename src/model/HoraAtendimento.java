@@ -19,21 +19,10 @@ public class HoraAtendimento {
             );
         }
 
-        if(data.isBefore(LocalDate.now())){
-            throw new IllegalArgumentException(
-                "A data do atendimento não pode ser anterior à data atual."
-            );
-        }
 
         if (horaInicio == null || horaFim == null) {
             throw new IllegalArgumentException(
                 "Os horários não podem ser nulos."
-            );
-        }
-
-        if(data.equals(LocalDate.now()) && !horaInicio.isAfter(LocalTime.now())){
-            throw new IllegalArgumentException(
-                "O horário de início do atendimento não pode ser anterior ao horário atual."
             );
         }
 
