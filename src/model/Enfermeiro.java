@@ -20,7 +20,6 @@ public class Enfermeiro extends ProfissionalSaude {
     public void setSetor(String setor) {
         validarCampo(setor, "Setor", false);
         this.setor = setor;}
-    }
 
     @Override
     public void consultarAgenda() {
