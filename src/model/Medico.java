@@ -10,9 +10,9 @@ public class Medico extends ProfissionalSaude {
 
         super(nome, telefone, email, status, dataContratacao,
               registroDoProfissional);
-
-        this.especialidade = especialidade;
-    }
+        
+        validarCampo(especialidade, "Especialidade", false);
+        this.especialidade = especialidade;}
 
     public String getEspecialidade() {
         return especialidade;
