@@ -149,6 +149,40 @@ public class ConsultaRepository {
     public List<Consulta> listarTodas() {
         return new ArrayList<>(consultas);
     }
+public List<Consulta> listarPorProfissional(String registro) {
+    List<Consulta> resultado = new ArrayList<>();
+
+    if (registro == null || registro.isBlank()) {
+        return resultado;
+    }
+
+    for (Consulta consulta : consultas) {
+        if (consulta.getProfissional()
+                .getRegistroDoProfissional()
+                .equalsIgnoreCase(registro)) {
+            resultado.add(consulta);
+        }
+    }
+
+    return resultado;
+}
+
+
+public boolean realizar(String id, String registroProfissional)
+        throws IOException {
+
+    Consulta consulta = buscarPorId(id);
+
+    if (consulta == null ||
+        registroProfissional == null ||
+        !consulta.getProfissional()
+                .getRegistroDoProfissional()
+                .equalsIgnoreCase(registroProfissional)) {
+        return false;
+    }
+
+    return realizar(id);
+}
 
     public Consulta buscarPorId(String id) {
         if (id == null || id.trim().isEmpty()) {

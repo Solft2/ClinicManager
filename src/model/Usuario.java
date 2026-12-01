@@ -1,3 +1,4 @@
+
 package model;
 
 import enums.Perfil;
@@ -11,32 +12,62 @@ public class Usuario {
     private Perfil perfil;
     private boolean bloqueado;
     private int tentativasErradas;
+    private String registroProfissional;
 
-    // construtor pra quando cadastra um usuario novo
+    // Construtor para usuários que não são profissionais
     public Usuario(String login, String senha, Perfil perfil) {
-        this(login, senha, perfil, false, 0);
+        this(login, senha, perfil, false, 0, null);
     }
 
-    // esse aqui é o que o repository usa pra carregar do arquivo,
-    // pq la ja vem se ta bloqueado e quantas vezes errou a senha
+    // Construtor para cadastrar um profissional
+    public Usuario(String login, String senha, Perfil perfil,
+                   String registroProfissional) {
+        this(login, senha, perfil, false, 0, registroProfissional);
+    }
+
+    // Construtor utilizado pelo repository ao carregar o arquivo
     public Usuario(String login, String senha, Perfil perfil,
                    boolean bloqueado, int tentativasErradas) {
+        this(login, senha, perfil, bloqueado, tentativasErradas, null);
+    }
+
+    // Construtor completo
+    public Usuario(String login, String senha, Perfil perfil,
+                   boolean bloqueado, int tentativasErradas,
+                   String registroProfissional) {
 
         if (login == null || login.trim().isEmpty()) {
             throw new RegraNegocioException("O login não pode ser vazio.");
         }
 
-        // nao pode ter ; pq é o separador do arquivo txt
         if (login.contains(";") || senha.contains(";")) {
             throw new RegraNegocioException("Login e senha não podem ter ';'.");
         }
 
         if (senha.length() < 6) {
-            throw new RegraNegocioException("A senha precisa ter pelo menos 6 caracteres.");
+            throw new RegraNegocioException(
+                "A senha precisa ter pelo menos 6 caracteres.");
         }
 
         if (perfil == null) {
             throw new RegraNegocioException("O usuário precisa ter um perfil.");
+        }
+
+        if (perfil == Perfil.PROFISSIONAL) {
+            if (registroProfissional == null
+                    || registroProfissional.trim().isEmpty()) {
+                throw new RegraNegocioException(
+                    "O profissional precisa ter um registro profissional.");
+            }
+
+            if (registroProfissional.contains(";")) {
+                throw new RegraNegocioException(
+                    "O registro profissional não pode conter ';'.");
+            }
+        } else if (registroProfissional != null
+                && !registroProfissional.trim().isEmpty()) {
+            throw new RegraNegocioException(
+                "Somente usuários profissionais podem ter registro profissional.");
         }
 
         this.login = login;
@@ -44,6 +75,7 @@ public class Usuario {
         this.perfil = perfil;
         this.bloqueado = bloqueado;
         this.tentativasErradas = tentativasErradas;
+        this.registroProfissional = registroProfissional;
     }
 
     public String getLogin() {
@@ -66,13 +98,18 @@ public class Usuario {
         return tentativasErradas;
     }
 
-    // serve pra ver as permissoes no menu, o admin pode tudo
-    // e a recepcionista nao mexe em profissionais nem em usuarios
+    public String getRegistroProfissional() {
+        return registroProfissional;
+    }
+
     public boolean isAdministrador() {
         return perfil == Perfil.ADMINISTRADOR;
     }
 
-    // se errar a senha 3 vezes a conta bloqueia
+    public boolean isProfissional() {
+        return perfil == Perfil.PROFISSIONAL;
+    }
+
     public void autenticar(String senhaDigitada) {
 
         if (bloqueado) {
@@ -94,10 +131,10 @@ public class Usuario {
         }
 
         throw new LoginInvalidoException(
-            "Login ou senha inválidos. Tentativas restantes: " + (3 - tentativasErradas));
+            "Login ou senha inválidos. Tentativas restantes: "
+            + (3 - tentativasErradas));
     }
 
-    // so o admin chama isso (no menu de usuarios)
     public void desbloquear() {
         bloqueado = false;
         tentativasErradas = 0;

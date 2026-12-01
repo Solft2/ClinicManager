@@ -62,6 +62,11 @@ public class Main {
                 return;
             }
 
+            ProfissionalSaude profissionalLogado = buscarProfissionalLogado(usuarioLogado, profissionalRepository);
+
+            if (usuarioLogado.isProfissional() && profissionalLogado == null) {
+                return;
+            }
             int opcao;
         
 
@@ -69,17 +74,72 @@ public class Main {
                 System.out.println("\n===== CLINIC MANAGER =====");
                 System.out.println("Logado como: " + usuarioLogado.getLogin()
                         + " (" + usuarioLogado.getPerfil() + ")");
-                System.out.println("1 - Gerenciar pacientes");
-                System.out.println("2 - Gerenciar profissionais");
-                System.out.println("3 - Gerenciar agendas");
-                System.out.println("4 - Gerenciar consultas");
-                System.out.println("5 - Gerenciar usuários");
-                System.out.println("6 - Trocar de usuário");
-                System.out.println("0 - Sair");
-                System.out.print("Escolha uma opção: ");
+
+                    if (usuarioLogado.isProfissional()) {
+                        System.out.println("1 - Consultar minha agenda");
+                        System.out.println("2 - Consultar minhas consultas");
+                        System.out.println("3 - Trocar de usuário");
+                        System.out.println("0 - Sair");
+
+                    } else {
+                        System.out.println("1 - Gerenciar pacientes");
+                        System.out.println("2 - Gerenciar profissionais");
+                        System.out.println("3 - Gerenciar agendas");
+                        System.out.println("4 - Gerenciar consultas");
+    
+                    if (usuarioLogado.isAdministrador()) {    
+                        System.out.println("5 - Gerenciar usuários");    
+                        }    
+                        System.out.println("6 - Trocar de usuário");
+                        System.out.println("0 - Sair");
+                    }
 
                 opcao = lerInteiro(scanner);
+                if (usuarioLogado.isProfissional()) {
+                    switch (opcao) {
+                        case 1:
+                            Agenda agendaProfissional = agendas.get(
+                                    profissionalLogado.getRegistroDoProfissional());
 
+                            if (agendaProfissional == null) {
+                                System.out.println("Você ainda não possui uma agenda cadastrada.");
+                            } else {
+                                listarHorariosAgendaProfissional(agendaProfissional);
+                            }
+                            break;
+
+                        case 2:
+                            menuConsultasProfissional(
+                                    scanner,
+                                    consultaRepository,
+                                    profissionalLogado);
+                            break;
+
+                        case 3:
+                            usuarioLogado = fazerLogin(scanner, usuarioRepository);
+
+                            if (usuarioLogado == null) {
+                                opcao = 0;
+                            } else {
+                                profissionalLogado = buscarProfissionalLogado(
+                                        usuarioLogado, profissionalRepository);
+
+                                if (usuarioLogado.isProfissional() && profissionalLogado == null) {
+                                    opcao = 0;
+                                }
+                            }
+                            break;
+
+                        case 0:
+                            System.out.println("Encerrando o sistema...");
+                            break;
+
+                        default:
+                            System.out.println("Opção inválida!");
+                    }
+
+                    continue;
+                }
                 switch (opcao) {
 
                     case 1:
@@ -115,16 +175,23 @@ public class Main {
                             System.out.println("Acesso negado: apenas administradores.");
                             break;
                         }
-                        menuUsuarios(scanner, usuarioRepository);
+                        menuUsuarios(scanner, usuarioRepository, profissionalRepository);
                         break;
 
                     case 6:
-                        // permite trocar de usuario sem encerrar o sistema
+                        // Permite trocar de usuário sem encerrar o sistema
                         usuarioLogado = fazerLogin(scanner, usuarioRepository);
 
                         if (usuarioLogado == null) {
                             opcao = 0;
                             System.out.println("Encerrando o sistema...");
+                        } else {
+                            profissionalLogado = buscarProfissionalLogado(
+                                    usuarioLogado, profissionalRepository);
+
+                            if (usuarioLogado.isProfissional() && profissionalLogado == null) {
+                                opcao = 0;
+                            }
                         }
                         break;
 
@@ -187,7 +254,8 @@ public class Main {
 
     private static void menuUsuarios(
             Scanner scanner,
-            UsuarioRepository usuarioRepository) {
+            UsuarioRepository usuarioRepository,
+            ProfissionalSaudeRepository profissionalRepository) {
 
         int opcao;
 
@@ -203,7 +271,7 @@ public class Main {
 
             switch (opcao) {
                 case 1:
-                    cadastrarUsuario(scanner, usuarioRepository);
+                    cadastrarUsuario(scanner, usuarioRepository,profissionalRepository);
                     break;
 
                 case 2:
@@ -226,7 +294,8 @@ public class Main {
 
     private static void cadastrarUsuario(
             Scanner scanner,
-            UsuarioRepository usuarioRepository) {
+            UsuarioRepository usuarioRepository,
+            ProfissionalSaudeRepository profissionalRepository) {
 
         System.out.println("\n--- CADASTRAR USUÁRIO ---");
 
@@ -238,23 +307,51 @@ public class Main {
 
         System.out.println("1 - ADMINISTRADOR");
         System.out.println("2 - RECEPCIONISTA");
+        System.out.println("3 - PROFISSIONAL");
         System.out.print("Perfil: ");
         int opcaoPerfil = lerInteiro(scanner);
 
         Perfil perfil;
 
-        if (opcaoPerfil == 1) {
+        if (opcaoPerfil == 1) {   
             perfil = Perfil.ADMINISTRADOR;
-        } else if (opcaoPerfil == 2) {
+        } else if (opcaoPerfil == 2) { 
             perfil = Perfil.RECEPCIONISTA;
+        } else if (opcaoPerfil == 3) {
+            perfil = Perfil.PROFISSIONAL;
         } else {
-            System.out.println("Perfil inválido.");
+            System.out.println("Opção inválida.");
             return;
+        }
+         String registroProfissional = null;
+
+        if (perfil == Perfil.PROFISSIONAL) {
+            System.out.print("Registro profissional: ");
+            registroProfissional = scanner.nextLine();
+
+            ProfissionalSaude profissional =
+                    profissionalRepository.buscarPorRegistro(registroProfissional);
+
+            if (profissional == null) {
+                System.out.println("Profissional não encontrado.");
+                return;
+            }
+
+            if (!profissional.getStatus()) {
+                System.out.println(
+                        "Não é possível vincular um usuário a um profissional inativo.");
+                return;
+            }
         }
 
         // o construtor do Usuario ja valida login e senha, por isso o try
         try {
-            Usuario novo = new Usuario(login, senha, perfil);
+            Usuario novo;
+            if (perfil == Perfil.PROFISSIONAL) {
+                novo = new Usuario(login, senha, perfil, registroProfissional);
+            } else {
+                novo = new Usuario(login, senha, perfil);
+            }
 
             if (usuarioRepository.cadastrar(novo)) {
                 System.out.println("Usuário cadastrado com sucesso!");
@@ -289,7 +386,7 @@ public class Main {
             System.out.println("Usuário não encontrado.");
             return;
         }
-
+        
         usuario.desbloquear();
         usuarioRepository.salvar();
         System.out.println("Usuário desbloqueado!");
@@ -987,6 +1084,17 @@ public class Main {
         }
     }
 
+    private static void listarHorariosAgendaProfissional(Agenda agenda) {
+        List<HoraAtendimento> horarios = agenda.getHora();
+
+        if (horarios.isEmpty()) {
+            System.out.println("Não existem horários cadastrados na sua agenda.");
+            return;
+        }
+
+        imprimirTabelaHorarios(agenda, horarios);
+    }
+
     private static HoraAtendimento selecionarHorario(
             Scanner scanner,
             Agenda agenda) {
@@ -1459,6 +1567,89 @@ public class Main {
             System.out.println(
                 "Erro ao atualizar a consulta: " + e.getMessage());}
     }
+
+    private static void menuConsultasProfissional(
+        Scanner scanner,
+        ConsultaRepository consultaRepository,
+        ProfissionalSaude profissionalLogado) {
+
+    int opcao;
+
+    do {
+        System.out.println("\n===== MINHAS CONSULTAS =====");
+        System.out.println("1 - Listar minhas consultas");
+        System.out.println("2 - Marcar consulta como realizada");
+        System.out.println("0 - Voltar");
+        System.out.print("Escolha uma opção: ");
+
+        opcao = lerInteiro(scanner);
+
+        switch (opcao) {
+            case 1: {
+                List<Consulta> consultas =
+                        consultaRepository.listarPorProfissional(
+                                profissionalLogado.getRegistroDoProfissional());
+
+                if (consultas.isEmpty()) {
+                    System.out.println("Você não possui consultas cadastradas.");
+                } else {
+                    for (Consulta consulta : consultas) {
+                        imprimirConsulta(consulta);
+                    }
+                }
+                break;
+            }
+
+            case 2: {
+                List<Consulta> consultas =
+                        consultaRepository.listarPorProfissional(
+                                profissionalLogado.getRegistroDoProfissional());
+
+                if (consultas.isEmpty()) {
+                    System.out.println("Você não possui consultas cadastradas.");
+                    break;
+                }
+
+                System.out.println("\n--- SUAS CONSULTAS ---");
+                for (Consulta consulta : consultas) {
+                    imprimirConsulta(consulta);
+                }
+
+                System.out.print("\nInforme o ID da consulta: ");
+                String id = scanner.nextLine();
+
+                try {
+                    boolean sucesso = consultaRepository.realizar(
+                            id,
+                            profissionalLogado.getRegistroDoProfissional());
+
+                    if (sucesso) {
+                        System.out.println("Consulta marcada como realizada!");
+                    } else {
+                        System.out.println(
+                                "Não foi possível realizar a consulta. "
+                                + "Verifique o ID, o profissional e o status.");
+                    }
+
+                } catch (RegraNegocioException e) {
+                    System.out.println(e.getMessage());
+                } catch (IOException e) {
+                    System.out.println(
+                            "Erro ao atualizar a consulta: " + e.getMessage());
+                }
+                break;
+            }
+            
+
+            case 0:
+                break;
+
+            default:
+                System.out.println("Opção inválida!");
+        }
+
+    } while (opcao != 0);
+}
     
     // remover consulta (so as canceladas, a regra ta no repository)
     private static void removerConsulta(
@@ -1500,6 +1691,26 @@ public class Main {
             " | Tipo: " + consulta.getTipo() +
             " | Status: " + consulta.getStatus()
         );
+    }
+
+    private static ProfissionalSaude buscarProfissionalLogado(
+            Usuario usuario,
+            ProfissionalSaudeRepository repository) {
+
+        if (!usuario.isProfissional()) {
+            return null;
+        }
+
+        ProfissionalSaude profissional = repository.buscarPorRegistro(
+                usuario.getRegistroProfissional());
+
+        if (profissional == null || !profissional.getStatus()) {
+            System.out.println(
+                    "Profissional vinculado não encontrado ou inativo.");
+            return null;
+        }
+
+        return profissional;
     }
 
 }
