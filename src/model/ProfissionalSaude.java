@@ -43,5 +43,6 @@ public abstract class ProfissionalSaude extends Pessoa {
 
     public abstract void realizarAtendimento();
 
-    public abstract boolean validarAtendimento(long duracao);
-}
+    public abstract boolean validarAtendimento(Consulta consulta);
+    public abstract String getAreaAtuacao();
+    public abstract String getProcedimentoConvenio();}
