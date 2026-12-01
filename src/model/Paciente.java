@@ -13,6 +13,9 @@ public class Paciente extends Pessoa {
                     String prontuario, String dataNascimento, String endereco) {
 
         super(nome, telefone, email);
+        validarCampo(prontuario, "Prontuário", true);
+        validarCampo(dataNascimento, "Data de nascimento", false);
+        validarCampo(endereco, "Endereço", false);
 
         this.prontuario = prontuario;
         this.dataNascimento = dataNascimento;
@@ -59,9 +62,11 @@ public class Paciente extends Pessoa {
                                        String email, String dataNascimento,
                                        String endereco) {
 
+        validarCampo(dataNascimento, "Data de nascimento", false);
+        validarCampo(endereco, "Endereço", false);
+
         super.atualizarDados(nome, telefone, email);
 
         this.dataNascimento = dataNascimento;
-        this.endereco = endereco;
-    }
+        this.endereco = endereco;}
 }
