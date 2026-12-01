@@ -11,6 +11,8 @@ public abstract class ProfissionalSaude extends Pessoa {
                              String registroDoProfissional) {
 
         super(nome, telefone, email);
+        validarCampo(dataContratacao, "Data de contratação", false);
+        validarCampo(registroDoProfissional, "Registro profissional", true);
 
         this.status = status;
         this.dataContratacao = dataContratacao;
