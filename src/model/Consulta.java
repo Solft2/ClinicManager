@@ -114,9 +114,7 @@ public class Consulta {
         if (horario.getData().isAfter(LocalDate.now())) {
             throw new StatusInvalidoException("Não é possível marcar a consulta como realizada antes da data agendada, marque após acontecer");}
 
-        long duracao = horario.calcularDuracao();
-
-        if (!profissional.validarAtendimento(duracao)) {
+        if (!profissional.validarAtendimento(this)) {
             return false;}
 
         status = StatusConsultas.REALIZADA;
