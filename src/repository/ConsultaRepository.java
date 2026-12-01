@@ -90,14 +90,12 @@ public class ConsultaRepository {
             agenda.getResponsavel(),
             horario.getData());
         
-            long duracao = horario.calcularDuracao();
+        if (!agenda.getResponsavel().validarAtendimento(consulta)) {
+            throw new AtendimentoInvalidoException(
+                "Atendimento inválido: Verifique se o profissional está ativo e se a duração da consulta é permitida."
+            );
+        }
 
-        
-            if (!agenda.getResponsavel().validarAtendimento(duracao)) {
-                throw new AtendimentoInvalidoException(
-                    "Atendimento inválido: Verifique se o profissional está ativo e se a duração do horário é permitida."
-                );
-         }
         if (!horario.isDisponivel()) {
             throw new RegraNegocioException(
                 "O horário escolhido não está disponível");}
