@@ -21,7 +21,6 @@ public class Medico extends ProfissionalSaude {
     public void setEspecialidade(String especialidade) {
         validarCampo(especialidade, "Especialidade", false);
         this.especialidade = especialidade;}
-    }
 
     @Override
     public void consultarAgenda() {
