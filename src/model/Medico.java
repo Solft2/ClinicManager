@@ -37,8 +37,20 @@ public class Medico extends ProfissionalSaude {
         System.out.println("Médico " + getNome() + " realizando atendimento.");
     }
 
-    @Override 
-    public boolean validarAtendimento(long duracao){
-        return getStatus() && duracao == 15;
-    }
+    @Override
+    public boolean validarAtendimento(Consulta consulta) {
+
+        if (consulta == null || !getStatus()) {
+            return false;}
+        long duracao = consulta.getHorario().calcularDuracao();
+        return duracao >= 15;}
+
+    @Override
+    public String getAreaAtuacao() {
+        return especialidade;}
+
+    @Override
+    public String getProcedimentoConvenio() {
+        return "CONSULTA_MEDICA";}
+
 }
