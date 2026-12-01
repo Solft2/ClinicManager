@@ -51,36 +51,42 @@ A aplicação utiliza conceitos de Programação Orientada a Objetos (POO), como
 
 ## 4. Persistência
 
-Os dados do sistema são armazenados em arquivos `.txt` na própria aplicação.
+O sistema armazena pacientes, profissionais, agendas e consultas em arquivos `.txt` na pasta `dados`. Os dados desses arquivos são carregados quando o programa inicia e gravados durante as operações correspondentes.
 
-A persistência permite manter as informações cadastradas mesmo após o encerramento do programa, possibilitando sua recuperação em execuções posteriores.
+As classes de plano de saúde, operadora e cobertura não possuem repositórios ou persistência em arquivo. Essas informações existem apenas enquanto forem mantidas em memória.
 
 ## 5. Funcionalidades do sistema
 
 O menu atual permite:
 
 ### Pacientes
+
 - Cadastrar, listar, buscar, atualizar e remover pacientes.
 
 ### Profissionais
+
 - Cadastrar, listar, buscar, atualizar e remover médicos e enfermeiros.
 
 ### Agendas
+
 - Cadastrar e listar horários.
 - Consultar disponibilidade.
 - Ocupar e liberar horários.
 
 ### Consultas
+
 - Agendar, listar e buscar consultas.
 - Cancelar consultas.
 - Atualizar o status para `REALIZADA` ou `CANCELADA`.
 
-### Planos de saúde 
+### Planos de saúde — operações disponíveis nas classes do modelo
+
+As operações abaixo existem nas classes, mas não estão disponíveis pelo menu e não são persistidas:
 
 - Associar um plano válido a um paciente e remover essa associação. (`Paciente`)
-- Verificar se um plano está ativo, dentro da validade e vinculado a uma operadora ativa. (`PlanoSaude`)
+- Verificar a validade do plano e o status da operadora. (`PlanoSaude`, `Operadora`)
 - Ativar ou desativar um plano. (`PlanoSaude`)
-- Adicionar coberturas a um plano e consultar se ele cobre um tipo de atendimento, especialidade e procedimento. (`PlanoSaude`)
+- Adicionar coberturas e consultar se há cobertura para um tipo de atendimento, especialidade e procedimento. (`PlanoSaude`)
 - Verificar, atualizar, ativar ou desativar uma cobertura. (`CoberturaPlano`)
 - Atualizar os dados de contato de uma operadora e ativá-la ou desativá-la. (`Operadora`)
 
@@ -103,10 +109,10 @@ A enumeração `StatusConsultas` define três estados:
 | Estado | Descrição |
 |---|---|
 | `AGENDADA` | Consulta marcada e horário reservado. |
-| `REALIZADA` | Consulta marcada como realizada. |
+| `REALIZADA` | Consulta marcada como realizada no sistema. |
 | `CANCELADA` | Consulta cancelada e horário liberado. |
 
-As transições implementadas são:
+As transições permitidas pelo sistema são:
 
 - `AGENDADA` → `REALIZADA`
 - `AGENDADA` → `CANCELADA`
@@ -122,7 +128,7 @@ As transições implementadas são:
 4. Um profissional não pode ser cadastrado com registro já existente. (`ProfissionalSaudeRepository`)
 5. Um profissional só pode ser atualizado se estiver cadastrado. (`ProfissionalSaudeRepository`)
 6. A atualização não pode atribuir a um profissional o registro de outro já cadastrado. (`ProfissionalSaudeRepository`)
-7. A atualização deve manter o tipo do profissional: médico ou enfermeiro. (`ProfissionalSaudeRepository`)
+7. Pelo menu, a atualização mantém o tipo do profissional — médico ou enfermeiro. (`Main`, `ProfissionalSaudeRepository`)
 8. Um profissional só pode ser removido se estiver cadastrado. (`ProfissionalSaudeRepository`)
 9. Uma agenda precisa ter um profissional responsável. (`Agenda`)
 10. Não é possível adicionar um horário nulo à agenda. (`Agenda`)
@@ -130,16 +136,17 @@ As transições implementadas são:
 12. Um profissional inativo não tem horários considerados disponíveis. (`Agenda`)
 13. A data de um horário não pode ser nula. (`HoraAtendimento`)
 14. Os horários de início e fim não podem ser nulos. (`HoraAtendimento`)
-15. O início do horário deve ser anterior ao fim. (`HoraAtendimento`)
+15. O horário de início deve ser anterior ao horário de fim. (`HoraAtendimento`)
 16. O identificador da consulta não pode ser vazio. (`Consulta`)
 17. Uma consulta precisa de paciente, profissional, horário, tipo e status. (`Consulta`)
-18. O cadastro de consulta verifica se o identificador não está repetido, se as referências e o horário existem e se já há uma consulta agendada para o mesmo profissional e horário. (`ConsultaRepository`)
+18. O repositório de consultas recusa IDs duplicados, referências ou horários inexistentes e uma consulta `AGENDADA` para um horário já ocupado por outra consulta do mesmo profissional. (`ConsultaRepository`)
 
-### Polimorfismo
+### Polimorfismo no código
 
-- `ProfissionalSaude` declara `consultarAgenda()` e `realizarAtendimento()` como métodos abstratos. `Medico` e `Enfermeiro` fornecem implementações próprias.
-- O repositório mantém médicos e enfermeiros em uma coleção de `ProfissionalSaude`, usando o tipo específico de cada objeto ao salvar e carregar os dados.
-- O menu cria um `Medico` ou `Enfermeiro` conforme o tipo selecionado, mas trabalha com a variável comum `ProfissionalSaude`.
+- `ProfissionalSaude` define os métodos abstratos `consultarAgenda()` e `realizarAtendimento()`. `Medico` e `Enfermeiro` implementam esses métodos.
+- `Main` usa uma variável do tipo `ProfissionalSaude` que pode referenciar um `Medico` ou um `Enfermeiro`.
+- `ProfissionalSaudeRepository` mantém os dois subtipos em uma coleção de `ProfissionalSaude`. O repositório identifica o subtipo ao carregar e salvar os dados.
+
 
 ## 9. Diagrama UML
 
@@ -151,45 +158,44 @@ O diagrama UML apresenta a estrutura das classes do sistema e seus relacionament
 
 ## 10. Situações de impacto e risco
 
-### 10.1. Conflito entre agendamentos simultâneos
+### 10.1. Reserva simultânea do mesmo horário
 
-- **Situação:** dois recepcionistas tentam realizar um agendamento para o mesmo médico e horário.
-- **Problema:** ambos verificam a disponibilidade antes que a primeira operação registre a reserva.
-- **Impacto:** duas consultas podem ser registradas para o mesmo profissional e horário, causando conflitos na agenda.
-- **Mitigação:** implementar controle de concorrência, garantindo que a verificação e a reserva do horário ocorram de forma atômica. A segunda tentativa deverá ser recusada e informar que o horário não está mais disponível.
-- **Classes envolvidas:** `Agenda`, `HoraAtendimento` e `Consulta`.
+- **Situação:** duas instâncias do sistema tentam agendar o mesmo horário para um profissional.
+- **Problema:** cada instância mantém consultas e agendas em memória e não há bloqueio compartilhado entre processos. As duas podem verificar o horário antes de qualquer uma salvar a reserva.
+- **Impacto:** os arquivos podem ficar inconsistentes ou uma gravação pode sobrescrever dados da outra instância.
+- **Mitigação:** proteger a verificação e a reserva com um mecanismo de sincronização entre instâncias, por exemplo, um bloqueio de arquivo ou banco de dados com transação.
+- **Classes envolvidas:** `ConsultaRepository`, `AgendaRepository`, `Agenda` e `HoraAtendimento`.
 
-### 10.2. Senhas em texto puro
+### 10.2. Acesso ao sistema sem autenticação
 
-- **Situação:** o README anexado menciona senhas armazenadas em `usuarios.txt`.
-- **Problema:** não encontrado `usuarios.txt` nem código de autenticação; portanto, não é possível confirmar como as senhas são armazenadas.
-- **Impacto:** se forem armazenadas sem proteção, alguém com acesso ao arquivo poderá lê-las.
-- **Mitigação:** antes de documentar esse risco como comportamento atual, confirmar a implementação de usuários e senhas no código.
+- **Situação:** uma pessoa executa o programa e acessa os menus.
+- **Problema:** o código atual não implementa login, autenticação ou permissões por usuário; também não encontrei `usuarios.txt`.
+- **Impacto:** qualquer pessoa com acesso ao programa pode usar as operações disponíveis e consultar ou alterar os dados armazenados.
+- **Mitigação:** implementar autenticação e autorização, limitando as operações conforme o perfil do usuário.
+- **Classes envolvidas:** `Main` e as classes de repositório.
 
+### 10.3. Desativação ou remoção de profissional com consultas futuras
 
-### 10.3. Desativação de profissional com consultas pendentes
-
-- **Situação:** um profissional é desativado enquanto ainda possui consultas futuras agendadas.
-- **Problema:** o sistema altera seu status sem verificar os agendamentos existentes.
-- **Impacto:** consultas podem permanecer na agenda de um profissional que não está mais disponível para atendimento.
-- **Mitigação:** verificar a existência de consultas futuras e impedir a desativação definitiva até que elas sejam canceladas ou reagendadas para outro profissional disponível, preservando o histórico.
-- **Classes envolvidas:** `ProfissionalSaude`, `Medico`, `Agenda` e `Consulta`.
+- **Situação:** um profissional com consultas `AGENDADA` é desativado ou removido.
+- **Problema:** `ProfissionalSaudeRepository` altera o status ou remove o profissional sem verificar as consultas vinculadas.
+- **Impacto:** consultas podem permanecer associadas a um profissional inativo. Se ele for removido, o carregamento posterior das consultas pode falhar porque o profissional não será encontrado.
+- **Mitigação:** verificar as consultas agendadas antes de desativar ou remover o profissional e exigir que sejam canceladas ou transferidas antes de concluir a operação.
+- **Classes envolvidas:** `ProfissionalSaudeRepository`, `ProfissionalSaude`, `ConsultaRepository` e `Agenda`.
 
 ### 10.4. Campos contendo ponto e vírgula
 
-- **Situação:** um dado cadastrado contém `;`, que também é usado como separador dos arquivos `.txt`.
-- **Problema:** os repositórios dividem os registros pelo ponto e vírgula e não escapam esse caractere nos valores.
-- **Impacto:** o registro pode ser interpretado com campos incorretos ou rejeitado ao carregar os dados.
-- **Mitigação:** escapar o separador, validar e rejeitar `;` nos campos ou usar um formato com suporte a delimitadores, como CSV corretamente tratado.
+- **Situação:** um dado cadastrado contém `;`, que também é usado como separador nos arquivos `.txt`.
+- **Problema:** os repositórios dividem os registros por esse caractere sem escapar seu uso dentro dos valores. Alguns carregadores rejeitam a linha; outros podem ignorá-la.
+- **Impacto:** dados podem ser carregados incorretamente ou deixar de aparecer após reiniciar o sistema.
+- **Mitigação:** escapar ou validar o separador nos campos, ou adotar um formato que trate corretamente delimitadores dentro dos valores.
 - **Classes envolvidas:** `PacienteRepository`, `ProfissionalSaudeRepository`, `AgendaRepository` e `ConsultaRepository`.
 
+### 10.5. Liberação manual de horário com consulta agendada
 
-### 10.5. Liberação manual de horário reservado
-
-- **Situação:** um horário com consulta agendada é liberado pelo menu de agendas.
-- **Problema:** a operação de liberar horário não verifica se há uma consulta `AGENDADA` vinculada àquele horário.
-- **Impacto:** o horário pode voltar a aparecer como disponível, permitindo uma nova reserva enquanto a consulta original continua registrada.
-- **Mitigação:** verificar as consultas vinculadas antes de liberar o horário e impedir a operação enquanto houver consulta agendada.
+- **Situação:** alguém libera pelo menu de agendas um horário que possui uma consulta `AGENDADA`.
+- **Problema:** `Main` libera o horário sem consultar o `ConsultaRepository`. A consulta continua agendada, embora o horário passe a constar como disponível.
+- **Impacto:** os dados da agenda e da consulta ficam inconsistentes. Ao iniciar o sistema novamente, o carregamento pode falhar porque uma consulta `AGENDADA` está associada a um horário disponível.
+- **Mitigação:** impedir a liberação manual de horários associados a consultas agendadas. Para liberar esse horário, cancelar a consulta pelo fluxo de `ConsultaRepository.cancelar()`.
 - **Classes envolvidas:** `Main`, `Agenda`, `HoraAtendimento` e `ConsultaRepository`.
 
 
