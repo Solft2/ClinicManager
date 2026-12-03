@@ -166,13 +166,13 @@ O diagrama UML apresenta a estrutura das classes do sistema e seus relacionament
 - **Mitigação:** proteger a verificação e a reserva com um mecanismo de sincronização entre instâncias, por exemplo, um bloqueio de arquivo ou banco de dados com transação.
 - **Classes envolvidas:** `ConsultaRepository`, `AgendaRepository`, `Agenda` e `HoraAtendimento`.
 
-### 10.2. Acesso ao sistema sem autenticação
+### 10.2. Exposição de senhas armazenadas em texto puro
 
-- **Situação:** uma pessoa executa o programa e acessa os menus.
-- **Problema:** existe autenticação no `UsuarioRepository`, mas o `Main` não a chama antes de exibir os menus.
-- **Impacto:** qualquer pessoa que execute o programa pode acessar as operações disponíveis sem validar sua identidade ou perfil.
-- **Mitigação:** integrar a autenticação ao `Main` e liberar os menus conforme o perfil autenticado.
-- **Classes envolvidas:** `Main`, `UsuarioRepository`, `Usuario` e `Perfil`.
+- **Situação:** alguém consegue ler o arquivo `dados/usuarios.txt`.
+- **Problema:** o `UsuarioRepository` grava as senhas dos usuários diretamente no arquivo.
+- **Impacto:** essa pessoa pode descobrir as senhas e acessar o sistema usando as contas dos usuários.
+- **Mitigação:** armazenar as senhas como hashes seguros com salt e verificar o hash durante a autenticação.
+- **Classes envolvidas:** `UsuarioRepository` e `Usuario`.
 
 ### 10.3. Desativação ou remoção de profissional com consultas futuras
 
