@@ -169,10 +169,10 @@ O diagrama UML apresenta a estrutura das classes do sistema e seus relacionament
 ### 10.2. Acesso ao sistema sem autenticação
 
 - **Situação:** uma pessoa executa o programa e acessa os menus.
-- **Problema:** o código atual não implementa login, autenticação ou permissões por usuário; também não encontrei `usuarios.txt`.
-- **Impacto:** qualquer pessoa com acesso ao programa pode usar as operações disponíveis e consultar ou alterar os dados armazenados.
-- **Mitigação:** implementar autenticação e autorização, limitando as operações conforme o perfil do usuário.
-- **Classes envolvidas:** `Main` e as classes de repositório.
+- **Problema:** existe autenticação no `UsuarioRepository`, mas o `Main` não a chama antes de exibir os menus.
+- **Impacto:** qualquer pessoa que execute o programa pode acessar as operações disponíveis sem validar sua identidade ou perfil.
+- **Mitigação:** integrar a autenticação ao `Main` e liberar os menus conforme o perfil autenticado.
+- **Classes envolvidas:** `Main`, `UsuarioRepository`, `Usuario` e `Perfil`.
 
 ### 10.3. Desativação ou remoção de profissional com consultas futuras
 
